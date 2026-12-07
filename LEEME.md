@@ -14,10 +14,10 @@ Antes de cada guardado en la notebook queda una copia de lo anterior en `menu.an
 
 ## Editar desde el celular (iPhone)
 
-Dirección: **https://sarkismorales.github.io/appcarta/editar** (no hace falta la notebook prendida, solo internet).
+Dirección: **https://larotondabuffet-mza.github.io/editar** (no hace falta la notebook prendida, solo internet).
 
 - La primera vez pide una **llave de GitHub**: el botón "Crear la llave en GitHub" abre el formulario ya completo;
-  solo hay que elegir el repositorio `appcarta`, tocar "Generate token", copiar la llave y pegarla. Queda guardada
+  solo hay que elegir el repositorio `larotondabuffet-mza.github.io`, tocar "Generate token", copiar la llave y pegarla. Queda guardada
   en ese celular, solo sirve para cambiar la carta y dura un año (cuando vence, el editor pide otra).
 - Conviene agregarlo a la pantalla de inicio (Safari → Compartir → "Agregar a pantalla de inicio") y pegar la llave
   desde ahí: queda como una app más.
@@ -87,7 +87,7 @@ Ahí mismo está `COMO-RESTAURAR.txt` con los pasos para volver atrás.
 | `GENERAR-QR.bat` | Crea `qr/carta-qr.png` y `qr/carta-qr.svg` | Doble clic |
 | `index.html`, `estilos.css`, `carta.js` | El diseño y el funcionamiento | No hace falta |
 | `herramientas/` | Los programas que usan los .bat (y el editor, que también se usa desde el celular) | No |
-| `editar/` | La dirección corta del editor para el celular (…/appcarta/editar) | No |
+| `editar/` | La dirección corta del editor para el celular (…/editar) | No |
 
 Necesita Node instalado (ya lo tenés en la notebook por Crystal).
 

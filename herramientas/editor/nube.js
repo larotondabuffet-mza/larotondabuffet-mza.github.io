@@ -20,6 +20,7 @@ const Nube = (() => {
   // Formulario de GitHub ya completo: nombre, 1 año y permiso para cambiar archivos. El repositorio se elige ahí.
   const crearLlave = "https://github.com/settings/personal-access-tokens/new?" + new URLSearchParams({
     name: "Editor de la carta (celular)",
+    target_name: dueno,
     description: `Para cambiar la carta (${repo}) desde el celular.`,
     expires_in: "366",
     contents: "write",
