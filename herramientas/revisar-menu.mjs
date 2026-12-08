@@ -48,6 +48,7 @@ export async function revisarMenu(escribir = console.log) {
       if (!p.nombre) avisos.push(`Un producto de "${c.nombre}" no tiene nombre.`);
       if (p.precio == null && !(p.variantes || []).length) avisos.push(`"${p.nombre}" no tiene precio (va a decir "Consultar").`);
       await revisarFoto(p.foto, p.nombre);
+      for (const v of p.variantes || []) await revisarFoto(v.foto, `${p.nombre} (${v.nombre})`);
     }
   }
   if (avisos.length) {

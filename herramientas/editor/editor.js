@@ -293,6 +293,7 @@ const FORMAS = {
   ].filter(Boolean),
   oferta: () => [{ nombre: "En la carta", proporcion: 16 / 10 }, { nombre: "Al tocarla", proporcion: 4 / 3 }],
   sugerencia: () => [{ nombre: "En el pedido", proporcion: 1 }, { nombre: "Al tocarla", proporcion: 4 / 3 }],
+  opcion: () => [{ nombre: "Al elegir esta opción", proporcion: 4 / 3 }, { nombre: "Chiquita, al lado del nombre", proporcion: 1 }],
   portada: () => [{ nombre: "En el celular", proporcion: 390 / 230 }, { nombre: "En la computadora", proporcion: 1280 / 230 }],
   logo: () => [{ nombre: "Logo", proporcion: 1, redondo: true }],
 };
@@ -931,6 +932,8 @@ function coincide(p) {
   return quitarTildes(p.nombre + " " + (p.descripcion || "")).includes(quitarTildes(filtro));
 }
 
+const fotoOpcionAbierta = new WeakSet(); // opciones donde se tocó "Poner foto" (todavía sin subir)
+
 function bloqueTamanos(p) {
   const con = Array.isArray(p.variantes) && p.variantes.length > 0;
   const caja = el("div", { class: "tamanos-caja" },
@@ -953,13 +956,26 @@ function bloqueTamanos(p) {
       }),
       " Tiene tamaños o versiones con distinto precio"));
   if (con) {
-    p.variantes.forEach((v, i) => caja.append(el("div", { class: "variante" },
-      el("input", { type: "text", value: v.nombre || "", placeholder: "Ej.: Taza grande", "aria-label": "Nombre del tamaño", oninput: (e) => { v.nombre = e.target.value; marcar(); } }),
-      campoPrecio(null, v, "precio"),
-      el("button", {
-        type: "button", class: "icono", title: "Quitar este tamaño",
-        onclick: () => { p.variantes.splice(i, 1); if (!p.variantes.length) delete p.variantes; marcar(); dibujar(); },
-      }, "✕"))));
+    p.variantes.forEach((v, i) => {
+      caja.append(el("div", { class: "variante" },
+        el("input", { type: "text", value: v.nombre || "", placeholder: "Ej.: Taza grande", "aria-label": "Nombre del tamaño", oninput: (e) => { v.nombre = e.target.value; marcar(); } }),
+        campoPrecio(null, v, "precio"),
+        el("button", {
+          type: "button", class: "icono", title: "Quitar este tamaño",
+          onclick: () => { p.variantes.splice(i, 1); if (!p.variantes.length) delete p.variantes; marcar(); dibujar(); },
+        }, "✕")));
+      // Foto de esta opción (opcional): al elegirla en la carta se ve esta foto en vez de la del producto.
+      if (v.foto || fotoOpcionAbierta.has(v)) {
+        caja.append(el("div", { class: "variante-foto" },
+          bloqueFoto(v, "foto", () => `${p.nombre || "producto"} ${v.nombre || "opcion"}`, "📷",
+            `Foto de “${v.nombre || "esta opción"}” (opcional)`, FORMAS.opcion)));
+      } else {
+        caja.append(el("button", {
+          type: "button", class: "link variante-sumar-foto",
+          onclick: () => { fotoOpcionAbierta.add(v); dibujar(); },
+        }, `📷 Poner foto de “${v.nombre || "esta opción"}” (opcional)`));
+      }
+    });
     caja.append(el("button", { type: "button", class: "link", onclick: () => { p.variantes.push({ nombre: "", precio: null }); marcar(); dibujar(); } }, "+ Agregar tamaño"));
   }
   return caja;
@@ -1253,6 +1269,8 @@ function limpiarProducto(p) {
     r.variantes = r.variantes.map((v) => {
       const o = { ...v, nombre: String(v.nombre || "").trim() };
       if (o.precio == null) delete o.precio;
+      if (!o.foto) delete o.foto;
+      sinAjusteSuelto(o, "foto");
       return o;
     });
     if (!r.variantes.length) delete r.variantes;

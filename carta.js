@@ -513,7 +513,7 @@
           variantes: (p.variantes || []).filter(function (v) {
             return v && v.nombre && v.disponible !== false && hayPrecio(v.precio);
           }).map(function (v) {
-            return { nombre: v.nombre, precio: Number(v.precio) };
+            return { nombre: v.nombre, precio: Number(v.precio), foto: v.foto || "", ajuste: ajusteDe(v.foto_ajuste) };
           }),
           etiqueta: esSinTacc(p.etiqueta) ? "" : p.etiqueta || "", // "Sin TACC" escrito como etiqueta: sale como el sello verde
           sinTacc: !!p.sin_tacc || esSinTacc(p.etiqueta),
@@ -704,6 +704,19 @@
         ? fotoAjustada(it.foto, it.ajuste, 'alt="' + esc(alt || "") + '" width="' + ancho + '" height="' + alto + '"' +
           (diferida ? ' loading="lazy"' : "") + ' decoding="async"')
         : "");
+  }
+
+  // Foto de una opción (ej.: "Completa"): la suya si tiene, si no la del producto.
+  function fotoDeOpcion(it, nombreVariante) {
+    for (var i = 0; i < it.variantes.length; i++) {
+      var v = it.variantes[i];
+      if (v.nombre === nombreVariante && v.foto) return { foto: v.foto, ajuste: v.ajuste, emoji: it.emoji };
+    }
+    return it;
+  }
+
+  function opcionesConFoto(it) {
+    return it.variantes.some(function (v) { return !!v.foto; });
   }
 
   function sellos(it) {
@@ -1104,9 +1117,10 @@
     if (!it) return;
     contar("vio/" + it.nombre);
     seleccion = { id: id, variante: 0, cantidad: 1 };
+    var conFotos = opcionesConFoto(it);
     var html =
       '<button class="hoja-cerrar" type="button" data-cerrar="1" aria-label="Cerrar">' + ICONO.cerrar + "</button>" +
-      '<div class="hoja-foto">' + fotoHTML(it, 800, 600, false, it.nombre) + sellos(it) + "</div>" +
+      '<div class="hoja-foto">' + fotoHTML(it.variantes.length ? fotoDeOpcion(it, it.variantes[0].nombre) : it, 800, 600, false, it.nombre) + sellos(it) + "</div>" +
       '<div class="hoja-cuerpo">' +
         (it.validez ? '<p class="hoja-validez' + (it.vigente ? "" : " mas-tarde") + '">' + ICONO.reloj + esc(it.validez) + "</p>" : "") +
         '<h2 id="hoja-titulo">' + esc(it.nombre) + "</h2>" +
@@ -1117,6 +1131,7 @@
             it.variantes.map(function (v, i) {
               return '<label class="opcion' + (i === 0 ? " elegida" : "") + '">' +
                 '<input type="radio" name="variante" value="' + i + '"' + (i === 0 ? " checked" : "") + ">" +
+                (conFotos ? '<span class="opcion-foto">' + fotoHTML(fotoDeOpcion(it, v.nombre), 120, 120, false) + "</span>" : "") +
                 '<span class="opcion-nombre">' + esc(v.nombre) + "</span>" +
                 '<span class="opcion-precio">' + precioHTML(v.precio) + "</span>" +
               "</label>";
@@ -1131,6 +1146,17 @@
         : "");
     abrirHoja("detalle", html);
     actualizarBotonAgregar();
+  }
+
+  // Si las opciones tienen foto propia, la foto grande muestra la elegida.
+  function cambiarFotoDetalle() {
+    var it = items[seleccion.id];
+    var caja = hojaCaja.querySelector(".hoja-foto");
+    if (!it || !caja || !opcionesConFoto(it)) return;
+    cadaUno(caja.querySelectorAll(".sin-foto, .encuadre, .hoja-foto > img"), function (n) {
+      if (n.parentNode) n.parentNode.removeChild(n);
+    });
+    caja.insertAdjacentHTML("afterbegin", fotoHTML(fotoDeOpcion(it, it.variantes[seleccion.variante].nombre), 800, 600, false, it.nombre));
   }
 
   function actualizarBotonAgregar() {
@@ -1205,7 +1231,7 @@
           pedido.map(function (l, i) {
             var it = items[l.id];
             return '<li class="linea">' +
-              '<span class="linea-foto">' + fotoHTML(it, 120, 120, false) + "</span>" +
+              '<span class="linea-foto">' + fotoHTML(fotoDeOpcion(it, l.variante), 120, 120, false) + "</span>" +
               '<span class="linea-texto"><strong>' + esc(it.nombre) + "</strong>" +
                 (l.variante ? "<small>" + esc(l.variante) + "</small>" : "") +
                 '<span class="linea-precio">' + pesos(precioLinea(l) * l.cantidad) + "</span>" +
@@ -1484,6 +1510,7 @@
       cadaUno(hojaCaja.querySelectorAll(".opcion"), function (o) {
         o.className = o.contains(e.target) ? "opcion elegida" : "opcion";
       });
+      cambiarFotoDetalle();
       actualizarBotonAgregar();
     }
   });

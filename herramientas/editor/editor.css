@@ -411,6 +411,8 @@ input:focus, textarea:focus, select:focus { outline: 3px solid var(--marron); ou
 .check input { width: 22px; height: 22px; accent-color: var(--marron); flex: none; }
 .variante { display: grid; grid-template-columns: 1fr 180px 44px; gap: 10px; align-items: center; margin-top: 10px; }
 .variante .campo { margin: 0; }
+.variante-foto { margin: 8px 0 4px; padding: 12px; border-radius: 12px; background: #FFF; max-width: 360px; }
+.variante-sumar-foto { display: block; margin: 6px 0 2px; text-align: left; }
 
 .acciones-producto {
   display: flex;
