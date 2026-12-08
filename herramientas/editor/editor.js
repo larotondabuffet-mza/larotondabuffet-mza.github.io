@@ -48,9 +48,14 @@ function pesos(n) {
 }
 
 // "$ 5.200" -> 5200 ; "" -> null
+// La carta usa pesos enteros. "1.500" y "1500" = 1500. Si hay centavos ("1.500,50" o "1500.5"),
+// se redondea: 1501. Antes "1.500,50" quedaba en 150050.
 function leerPrecio(texto) {
-  const digitos = String(texto).replace(/\D/g, "");
-  return digitos ? Number(digitos) : null;
+  const t = String(texto).replace(/[^\d.,]/g, "");
+  const conCentavos = t.match(/^(.*?)[.,](\d{1,2})$/);
+  const entero = (conCentavos ? conCentavos[1] : t).replace(/\D/g, "");
+  if (!entero && !conCentavos) return null;
+  return Math.round(Number((entero || "0") + "." + (conCentavos ? conCentavos[2] : "0")));
 }
 
 // WhatsApp necesita el número internacional: "261 264-1587" -> "5492612641587" (igual que en la carta).
