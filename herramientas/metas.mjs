@@ -64,6 +64,55 @@ function direccionLimpia(url) {
   }
 }
 
+// Ícono de la pestaña y del celular ("Agregar a inicio"), hecho con el logo y el mismo encuadre
+// que tiene en la carta (logo_ajuste). Devuelve las líneas para index.html o [] si no hay logo.
+const ICONOS = [["fotos/icono-32.png", 32], ["fotos/icono-180.png", 180], ["fotos/icono-192.png", 192]];
+
+function recorteCuadrado(ancho, alto, aj) {
+  // Igual que .encuadre en estilos.css, con un marco cuadrado.
+  const r = ancho / alto;
+  // Un 10 % más de aire que en la carta: el celular redondea las puntas del ícono y cortaría el logo.
+  const z = Math.max(1, (aj && aj.zoom > 0 ? aj.zoom : 1) / 1.1);
+  const x = aj && aj.x != null ? aj.x / 100 : 0.5;
+  const y = aj && aj.y != null ? aj.y / 100 : 0.5;
+  const anchoMarcos = Math.max(1, r) * z; // ancho de la foto medido en "marcos"
+  const lado = ancho / anchoMarcos; // lado del marco en píxeles de la foto
+  const izq = (anchoMarcos - 1) * x * lado;
+  const arriba = (anchoMarcos / r - 1) * y * lado;
+  const L = Math.max(1, Math.round(lado));
+  return { left: Math.round(izq), top: Math.round(arriba), width: L, height: L };
+}
+
+async function armarIconos(n) {
+  if (!(await existe(n.logo))) return [];
+  const sharp = (await import("sharp")).default;
+  const origen = path.join(RAIZ, n.logo);
+  const { width, height } = await sharp(origen).metadata();
+  const c = recorteCuadrado(width, height, n.logo_ajuste);
+  // Si el recorte se sale de la foto (zoom menor a 1), se completa con el color de la carta.
+  const extra = { top: Math.max(0, -c.top), left: Math.max(0, -c.left),
+    bottom: Math.max(0, c.top + c.height - height), right: Math.max(0, c.left + c.width - width) };
+  const base = await sharp(origen)
+    .extend({ ...extra, background: "#2B1408" })
+    .extract({ left: c.left + extra.left, top: c.top + extra.top, width: c.width, height: c.height })
+    .flatten({ background: "#2B1408" }).png().toBuffer();
+  const lineas = [];
+  for (const [archivo, lado] of ICONOS) {
+    const datos = await sharp(base).resize(lado, lado).png({ compressionLevel: 9, palette: lado > 32 }).toBuffer();
+    await fs.writeFile(path.join(RAIZ, archivo), datos);
+    const v = huella(datos);
+    if (lado === 180) lineas.push(`<link rel="apple-touch-icon" href="${archivo}?v=${v}">`);
+    else lineas.push(`<link rel="icon" type="image/png" sizes="${lado}x${lado}" href="${archivo}?v=${v}">`);
+  }
+  return lineas;
+}
+
+// Si no se puede armar (o no hay logo), un círculo con la inicial del local.
+function iconoInicial(nombre) {
+  const letra = esc((String(nombre).trim()[0] || "C").toUpperCase());
+  return `<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='32' fill='%23502314'/%3E%3Ctext x='32' y='44' font-size='34' text-anchor='middle' fill='%23FFF8F0' font-family='Arial' font-weight='bold'%3E${encodeURIComponent(letra)}%3C/text%3E%3C/svg%3E">`;
+}
+
 export async function actualizarMetas() {
   const archivoHtml = path.join(RAIZ, "index.html");
   const html = await fs.readFile(archivoHtml, "utf8");
@@ -112,6 +161,20 @@ export async function actualizarMetas() {
       `<meta property="og:image:alt" content="${esc(nombre)}">`,
       `<meta name="twitter:card" content="summary_large_image">`);
   }
+  let iconos = [];
+  try {
+    iconos = await armarIconos(n);
+  } catch (e) {
+    console.log("  (No pude preparar el ícono con el logo: " + e.message + ")");
+    // Se siguen usando los que ya estaban, si hay.
+    for (const [archivo, lado] of ICONOS) {
+      const viejo = await fs.readFile(path.join(RAIZ, archivo)).catch(() => null);
+      if (!viejo) continue;
+      if (lado === 180) iconos.push(`<link rel="apple-touch-icon" href="${archivo}?v=${huella(viejo)}">`);
+      else iconos.push(`<link rel="icon" type="image/png" sizes="${lado}x${lado}" href="${archivo}?v=${huella(viejo)}">`);
+    }
+  }
+  lineas.push(...(iconos.length ? iconos : [iconoInicial(nombre)]));
   // La portada es lo más grande de la pantalla: que el celular empiece a bajarla de entrada.
   if (await existe(n.portada)) lineas.push(`<link rel="preload" as="image" href="${esc(n.portada)}" fetchpriority="high">`);
   lineas.push(FIN);
