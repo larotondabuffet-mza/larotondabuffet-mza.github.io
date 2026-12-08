@@ -4,6 +4,12 @@
 (function () {
   "use strict";
 
+  // Sin zoom: el iPhone no respeta "user-scalable=no" del index.html, así que se frena acá.
+  function sinZoom(e) { e.preventDefault(); }
+  document.addEventListener("gesturestart", sinZoom);
+  document.addEventListener("gesturechange", sinZoom);
+  document.addEventListener("gestureend", sinZoom);
+
   var DIAS = ["dom", "lun", "mar", "mie", "jue", "vie", "sab"];
   var ORDEN_DIAS = ["lun", "mar", "mie", "jue", "vie", "sab", "dom"];
   var DIAS_CORTOS = { lun: "Lun", mar: "Mar", mie: "Mié", jue: "Jue", vie: "Vie", sab: "Sáb", dom: "Dom" };

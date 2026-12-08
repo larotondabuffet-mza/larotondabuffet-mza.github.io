@@ -22,7 +22,7 @@
 
 *, *::before, *::after { box-sizing: border-box; }
 
-html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; touch-action: pan-x pan-y; } /* sin zoom: ni con dos dedos ni con doble toque */
 html.sin-scroll, html.sin-scroll body { overflow: hidden; overscroll-behavior: none; }
 
 body {
