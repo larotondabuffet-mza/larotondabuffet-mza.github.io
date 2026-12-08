@@ -63,7 +63,7 @@ Para ver cómo se ve la carta en otro momento (por ejemplo, a la hora de una ofe
 Arrastrás la foto para moverla y con la ruedita del mouse o la barra la acercás o alejás; abajo ves cómo queda en
 cada lugar de la carta. El archivo no se toca: en `menu.json` queda `"foto_ajuste"` (o `"portada_ajuste"` / `"logo_ajuste"`).
 
-Las fotos que empiezan con `prueba-` (en `fotos/`) son fotos de uso libre (CC0) para probar cómo se ve.
+Las fotos que empiezan con `prueba-` (las que ya no se usan están en `fotos-sin-uso/`) son fotos de uso libre (CC0) para probar cómo se ve.
 Cuando puedas, cambialas por fotos de tus productos: la gente compra lo que ve.
 
 ## Panel de visitas (GoatCounter)
@@ -90,6 +90,7 @@ Ahí mismo está `COMO-RESTAURAR.txt` con los pasos para volver atrás.
 | `EDITAR-CARTA.bat` | Abre el editor (acceso "Editar carta") | **Doble clic, es lo que más vas a usar** |
 | `menu.json` | Productos, precios, fotos, categorías y datos del local | Lo cambia el editor; a mano solo si sabés |
 | `fotos/` | Fotos ya optimizadas (WebP, 800 px) | Agregás fotos acá |
+| `fotos-sin-uso/` | Fotos viejas o de prueba que ya no usa ningún producto (guardadas por las dudas, la carta no las baja) | No hace falta |
 | `fotos-originales/` | Dejás acá las fotos del celular para achicarlas | Sí |
 | `qr.config.json` | La dirección a la que apunta el QR | Una sola vez |
 | `VER-CARTA.bat` | Abre el navegador con el QR para escanear y el botón para ver la carta | Doble clic |
