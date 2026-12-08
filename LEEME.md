@@ -69,7 +69,7 @@ Cuando puedas, cambialas por fotos de tus productos: la gente compra lo que ve.
 ## Panel de visitas (GoatCounter)
 
 - Panel: **https://larotonda-mza.goatcounter.com** (entrar con el mail y la contraseña de GoatCounter).
-- Qué cuenta: visitas (y de dónde vienen: `qr-mesa` = QR nuevo, `qr-viejo` = QR viejo, en **Campaigns**),
+- Qué cuenta: visitas (y de dónde vienen: `qr-mesa` = QR nuevo, `qr-viejo` = QR viejo, en **Top referrers**),
   productos abiertos (`vio/…`), agregados al pedido (`agregó/…`), pedidos por WhatsApp y "mostrar al mozo",
   búsquedas (`buscó/…` y `buscó sin encontrar/…`), categorías y botones (Instagram, WhatsApp, Cómo llegar, Compartir).
 - Nunca manda nombre, teléfono ni dirección del cliente. Si el contador no carga, la carta anda igual.
