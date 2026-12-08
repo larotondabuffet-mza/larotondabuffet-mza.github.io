@@ -42,7 +42,26 @@ async function armarFoto(elegida) {
     : sharp(origen).resize(1200, 630, { fit: "cover", position: "attention" });
   const datos = await imagen.flatten({ background: "#2B1408" }).jpeg({ quality: 82, mozjpeg: true }).toBuffer();
   await fs.writeFile(path.join(RAIZ, FOTO), datos);
+  return huella(datos);
+}
+
+function huella(datos) {
   return crypto.createHash("sha1").update(datos).digest("hex").slice(0, 8);
+}
+
+// La dirección de la carta sin la marca del QR (?utm_source=qr-mesa) y terminada en "/",
+// para armar bien el link y la foto al compartir.
+function direccionLimpia(url) {
+  if (!url) return "";
+  try {
+    const u = new URL(url);
+    u.search = "";
+    u.hash = "";
+    if (!u.pathname.endsWith("/")) u.pathname += "/";
+    return u.toString();
+  } catch {
+    return "";
+  }
 }
 
 export async function actualizarMetas() {
@@ -59,7 +78,7 @@ export async function actualizarMetas() {
   const quien = [n.subtitulo, n.direccion].filter(Boolean).join(" · ");
   const hayOfertas = (datos.ofertas || []).some((o) => o.activa !== false);
   const descripcion = `${quien ? quien + ". " : ""}Mirá la carta con fotos y precios actualizados${hayOfertas ? ", y las ofertas del día" : ""}.`;
-  const base = await urlPublica();
+  const base = direccionLimpia(await urlPublica());
 
   let foto = null;
   const elegida = await elegirFoto(datos);
@@ -68,6 +87,9 @@ export async function actualizarMetas() {
       foto = `${FOTO}?v=${await armarFoto(elegida)}`;
     } catch (e) {
       console.log("  (No pude preparar la foto para compartir: " + e.message + ")");
+      // Si no se pudo armar una nueva, se sigue usando la que ya estaba (antes se perdía la foto).
+      const vieja = await fs.readFile(path.join(RAIZ, FOTO)).catch(() => null);
+      if (vieja) foto = `${FOTO}?v=${huella(vieja)}`;
     }
   }
 
