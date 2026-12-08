@@ -373,6 +373,7 @@
         preparar();
         pedido = leerPedido();
         dibujarTodo();
+        empezarContador();
         // Si la carta queda abierta, las ofertas se prenden y apagan solas a su hora.
         setInterval(revisarHorario, 60000);
         document.addEventListener("visibilitychange", function () {
@@ -852,6 +853,7 @@
   }
 
   function cerrarBuscador() {
+    anotarBusqueda();
     campoBuscar.value = "";
     filtrar("");
     buscador.hidden = true;
@@ -955,6 +957,7 @@
     if (linea) linea.cantidad = Math.min(99, linea.cantidad + cantidad);
     else pedido.push({ id: id, variante: variante, cantidad: cantidad });
     guardarPedido();
+    contar("agregó/" + it.nombre + (variante ? " (" + variante + ")" : ""));
     actualizarPedido();
     avisar("Agregaste " + (cantidad > 1 ? cantidad + " × " : "") + it.nombre + (variante ? " (" + variante + ")" : ""));
     barraPedido.className = "barra-pedido";
@@ -1093,6 +1096,7 @@
   function abrirDetalle(id) {
     var it = items[id];
     if (!it) return;
+    contar("vio/" + it.nombre);
     seleccion = { id: id, variante: 0, cantidad: 1 };
     var html =
       '<button class="hoja-cerrar" type="button" data-cerrar="1" aria-label="Cerrar">' + ICONO.cerrar + "</button>" +
@@ -1303,6 +1307,63 @@
     avisoFlotante.className = "aviso-flotante";
   }
 
+  // ---------- Estadísticas (panel de visitas) ----------
+  // Cuenta visitas y toques en el panel de GoatCounter (la dirección está en index.html, meta "contador-visitas").
+  // Nunca manda lo que escribe el cliente en el pedido (nombre, dirección). Si el contador no carga
+  // (sin señal, bloqueador de publicidad), la carta anda igual. En la compu (localhost) no cuenta.
+  // Para que no cuente las visitas del dueño: abrir la carta una vez con #toggle-goatcounter al final.
+  var contadorPendientes = [];
+  var contadorListo = false;
+
+  function contar(ruta, titulo) {
+    ruta = String(ruta).replace(/\s+/g, " ").trim().slice(0, 120);
+    var dato = { path: ruta, title: String(titulo || ruta).slice(0, 200), event: ruta !== "/" };
+    if (ruta === "/") dato.title = "Carta";
+    else dato.referrer = ""; // los toques no repiten de dónde vino la visita
+    if (contadorListo) {
+      try { window.goatcounter.count(dato); } catch (e) { /* el contador nunca frena la carta */ }
+    } else if (contadorPendientes.length < 40) {
+      contadorPendientes.push(dato);
+    }
+  }
+
+  function empezarContador() {
+    var meta = document.querySelector('meta[name="contador-visitas"]');
+    if (!meta || !meta.content || document.querySelector("script[data-goatcounter]")) return;
+    contar("/"); // la visita (la marca del QR, ?utm_source=..., viaja aparte y el panel la muestra en "Campaigns")
+    var s = document.createElement("script");
+    s.async = true;
+    s.src = "https://gc.zgo.at/count.js";
+    s.setAttribute("data-goatcounter", meta.content);
+    s.setAttribute("data-goatcounter-settings", '{"no_onload": true}');
+    s.onload = function () {
+      if (!window.goatcounter || !window.goatcounter.count) return;
+      contadorListo = true;
+      var lista = contadorPendientes;
+      contadorPendientes = [];
+      lista.forEach(function (d) { try { window.goatcounter.count(d); } catch (e) { /* nada */ } });
+    };
+    document.body.appendChild(s);
+  }
+
+  // Búsquedas: se anota lo que quedó escrito cuando el cliente deja de escribir (no cada letra).
+  var busquedaEspera = null;
+  var busquedasAnotadas = {};
+  function resumenPedido() {
+    var n = unidades();
+    return n + (n === 1 ? " producto · " : " productos · ") + pesos(totalPedido());
+  }
+
+  function anotarBusqueda() {
+    clearTimeout(busquedaEspera);
+    var texto = String(campoBuscar.value || "").toLowerCase().replace(/\s+/g, " ").trim().slice(0, 40);
+    if (texto.length < 3 || /\d{6,}/.test(texto.replace(/\D/g, "")) || busquedasAnotadas[texto]) return;
+    busquedasAnotadas[texto] = true;
+    var sin = $("sin-resultados");
+    var encontro = !(sin && !sin.hidden);
+    contar((encontro ? "buscó/" : "buscó sin encontrar/") + texto);
+  }
+
   // ---------- Toques ----------
 
   document.addEventListener("click", function (e) {
@@ -1389,6 +1450,28 @@
     if (t.closest("[data-compartir]")) { compartir(); return; }
   });
 
+  // Toques que se cuentan en el panel (va después del de arriba: si el pedido se frenó, no cuenta).
+  document.addEventListener("click", function (e) {
+    var t = e.target;
+    var el;
+    if (!t.closest) return;
+    if (t.closest("#enviar-whatsapp")) {
+      if (!e.defaultPrevented) {
+        contar("pedido por WhatsApp/" + (MODOS[formulario.modo] || "sin elegir"), resumenPedido());
+      }
+      return;
+    }
+    if (t.closest("[data-mostrar-mozo]")) { contar("mostró el pedido al mozo", resumenPedido()); return; }
+    if (t.closest("[data-compartir]")) { contar("tocó/Compartir"); return; }
+    if ((el = t.closest("[data-ir]"))) { contar("categoría/" + (el.textContent || el.getAttribute("data-ir"))); return; }
+    if ((el = t.closest("a[href]"))) {
+      var h = el.getAttribute("href");
+      if (/instagram\.com/.test(h)) contar("tocó/Instagram");
+      else if (/wa\.me/.test(h)) contar("tocó/WhatsApp");
+      else if (/google\.com\/maps/.test(h)) contar("tocó/Cómo llegar");
+    }
+  });
+
   document.addEventListener("change", function (e) {
     if (e.target.name === "variante") {
       seleccion.variante = Number(e.target.value);
@@ -1418,6 +1501,8 @@
     // Al empezar a escribir, sube hasta el principio de la carta para ver los resultados.
     if (campoBuscar.value && !buscando) window.scrollTo(0, carta.offsetTop - nav.offsetHeight);
     buscando = !!campoBuscar.value;
+    clearTimeout(busquedaEspera);
+    busquedaEspera = setTimeout(anotarBusqueda, 1500);
   });
   campoBuscar.addEventListener("keydown", function (e) {
     if (e.key === "Escape") cerrarBuscador();

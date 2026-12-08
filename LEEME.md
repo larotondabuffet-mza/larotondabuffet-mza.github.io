@@ -66,6 +66,17 @@ cada lugar de la carta. El archivo no se toca: en `menu.json` queda `"foto_ajust
 Las fotos que empiezan con `prueba-` (en `fotos/`) son fotos de uso libre (CC0) para probar cómo se ve.
 Cuando puedas, cambialas por fotos de tus productos: la gente compra lo que ve.
 
+## Panel de visitas (GoatCounter)
+
+- Panel: **https://larotonda-mza.goatcounter.com** (entrar con el mail y la contraseña de GoatCounter).
+- Qué cuenta: visitas (y de dónde vienen: `qr-mesa` = QR nuevo, `qr-viejo` = QR viejo, en **Campaigns**),
+  productos abiertos (`vio/…`), agregados al pedido (`agregó/…`), pedidos por WhatsApp y "mostrar al mozo",
+  búsquedas (`buscó/…` y `buscó sin encontrar/…`), categorías y botones (Instagram, WhatsApp, Cómo llegar, Compartir).
+- Nunca manda nombre, teléfono ni dirección del cliente. Si el contador no carga, la carta anda igual.
+- Para que **no cuente tus propias visitas**: en tu celular abrí una vez
+  `https://larotondabuffet-mza.github.io/#toggle-goatcounter` (otra vez para volver a contarte).
+- Para apagarlo: borrar la línea `contador-visitas` de `index.html`.
+
 ## Respaldo
 
 Hay una copia de cómo estaba todo antes de la mejora del 30/10/2026: en GitHub (versión
