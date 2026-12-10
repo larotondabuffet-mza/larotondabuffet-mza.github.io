@@ -202,22 +202,10 @@
             {
               "nombre": "Hamburguesa de la Casa Completa - Doble",
               "precio": 5000,
-              "foto": "fotos/hamburguesa-de-la-casa-completa-simple-doble-2.webp",
-              "foto_ajuste": {
-                "zoom": 0.888,
-                "x": 50,
-                "y": 50,
-                "proporcion": 1.5009
-              }
+              "foto": "fotos/hamburguesa-de-la-casa-completa-simple-hamburguesa-de-la-casa-completa-doble.webp"
             }
           ],
-          "foto": "fotos/hamburguesa-completa-2.webp",
-          "foto_ajuste": {
-            "zoom": 0.933,
-            "x": 48.4,
-            "y": 75.5,
-            "proporcion": 1.5009
-          },
+          "foto": "fotos/hamburguesa-de-la-casa-completa-simple.webp",
           "etiqueta": "Nuevo",
           "destacado": true
         },
