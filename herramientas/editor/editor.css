@@ -609,6 +609,24 @@ input:focus, textarea:focus, select:focus { outline: 3px solid var(--marron); ou
 .letra-precio { font-weight: 700; font-size: 32px; line-height: 1.1; color: var(--rojo); }
 .letra-precio small { font-size: 0.5em; vertical-align: 0.8em; margin-right: 1px; }
 .letra-nota { margin-top: 4px; color: var(--suave); font-size: 14px; }
+.tamano-titulos { margin-top: 20px; padding-top: 18px; border-top: 1px solid var(--linea); }
+.tamano-titulos .ayuda { margin: 6px 0 12px; }
+.tamanos-botones { display: flex; flex-wrap: wrap; gap: 8px; }
+.tamano-boton {
+  padding: 10px 16px;
+  border: 2px solid var(--linea);
+  border-radius: 999px;
+  background: var(--tarjeta);
+  color: var(--texto);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+.tamano-boton.elegida { border-color: var(--marron); box-shadow: 0 0 0 2px var(--marron); color: var(--marron); }
+.tamano-muestra { display: flex; flex-direction: column; gap: 6px; margin-top: 14px; padding: 14px 16px; border-radius: 14px; border: 1px solid var(--linea); background: #FFF8F0; max-width: 420px; }
+.tamano-muestra-rotulo { color: var(--suave); font-size: 13px; font-weight: 700; }
+.tamano-muestra-titulo { display: flex; align-items: center; gap: 8px; font-weight: 700; line-height: 1.1; color: #2B1408; overflow-wrap: anywhere; }
+.tamano-muestra-emoji { font-size: 0.9em; }
 @media (max-width: 520px) { .letras { grid-template-columns: 1fr 1fr; gap: 10px; } .letra { padding: 12px; } .letra-precio { font-size: 26px; } .letra-local { font-size: 18px; } }
 
 /* ---------- Acomodar fotos (zoom y posición) ---------- */

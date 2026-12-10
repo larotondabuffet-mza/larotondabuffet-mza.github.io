@@ -261,7 +261,7 @@ a.dato span { text-decoration: underline; text-decoration-color: rgba(252, 233, 
   gap: 8px;
   font-family: var(--letra-titulos);
   font-weight: 700;
-  font-size: 25px;
+  font-size: var(--tamano-titulos, 25px); /* lo elige el dueño en el editor */
   line-height: 1.1;
   color: var(--oscuro);
 }

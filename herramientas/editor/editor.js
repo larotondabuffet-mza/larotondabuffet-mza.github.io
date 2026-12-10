@@ -577,7 +577,44 @@ function bloqueTipografia(n) {
         el("span", { class: "letra-local", style: `font-family: ${t.familia}${t.unaSola ? "; font-synthesis: none" : ""}` }, n.nombre || "Mi local"),
         el("span", { class: "letra-producto" }, ejemplo.nombre),
         el("span", { class: "letra-precio", style: `font-family: ${t.familia}${t.unaSola ? "; font-synthesis: none" : ""}` }, el("small", {}, "$"), pesos(ejemplo.precio)),
-        el("span", { class: "letra-nota" }, t.nota)))));
+        el("span", { class: "letra-nota" }, t.nota)))),
+    bloqueTamanoTitulos(n, TIPOGRAFIAS.find((t) => t.clave === elegida)));
+}
+
+// Tamaño de los títulos de categorías. Misma lista que carta.js (TAMANOS_TITULOS); "normal" = 25 px.
+const TAMANOS_TITULOS = [
+  { clave: "normal", nombre: "Normal", px: 25 },
+  { clave: "grande", nombre: "Grande", px: 30 },
+  { clave: "muy-grande", nombre: "Muy grande", px: 35 },
+];
+
+function bloqueTamanoTitulos(n, letra) {
+  const elegido = TAMANOS_TITULOS.find((t) => t.clave === n.tamano_titulos) || TAMANOS_TITULOS[0];
+  // Muestra con una categoría real (la primera que tiene nombre), con la letra elegida.
+  const cat = (datos.categorias || []).find((c) => c.nombre) || { nombre: "Cafetería", emoji: "☕" };
+  const elegir = (clave) => {
+    if (clave === "normal") delete n.tamano_titulos;
+    else n.tamano_titulos = clave;
+    marcar();
+    dibujar();
+  };
+  return el("div", { class: "tamano-titulos" },
+    el("strong", {}, "Tamaño de los títulos de categorías"),
+    el("p", { class: "ayuda" }, "Los títulos que separan la carta: “Ofertas”, “Cafetería”, “Postres”…"),
+    el("div", { class: "tamanos-botones", role: "radiogroup", "aria-label": "Tamaño de los títulos de categorías" },
+      TAMANOS_TITULOS.map((t) => el("button", {
+        type: "button",
+        class: "tamano-boton" + (t.clave === elegido.clave ? " elegida" : ""),
+        role: "radio",
+        "aria-checked": t.clave === elegido.clave ? "true" : "false",
+        onclick: () => elegir(t.clave),
+      }, (t.clave === elegido.clave ? "✓ " : "") + t.nombre))),
+    el("div", { class: "tamano-muestra", "aria-hidden": "true" },
+      el("span", { class: "tamano-muestra-rotulo" }, "Así se ve en la carta:"),
+      el("span", {
+        class: "tamano-muestra-titulo",
+        style: `font-size: ${elegido.px}px; font-family: ${letra.familia}${letra.unaSola ? "; font-synthesis: none" : ""}`,
+      }, cat.emoji ? el("span", { class: "tamano-muestra-emoji" }, cat.emoji) : null, cat.nombre)));
 }
 
 // ---------- Horario del local: Abierto / Cerrado (misma cuenta que hace la carta) ----------

@@ -474,10 +474,20 @@
     raiz.setProperty("font-synthesis", t.unaSola ? "none" : "");
   }
 
+  // Tamaño de los títulos de categorías ("Cafetería", "Ofertas"…). Lo elige el dueño en el editor
+  // (negocio.tamano_titulos). Sin elegir = 25 px (estilos.css). Misma lista en herramientas/editor/editor.js.
+  var TAMANOS_TITULOS = { grande: 30, "muy-grande": 35 };
+
+  function aplicarTamanoTitulos() {
+    var px = TAMANOS_TITULOS[negocio.tamano_titulos];
+    document.documentElement.style.setProperty("--tamano-titulos", px ? px + "px" : "");
+  }
+
   // Arma la lista de cosas que se pueden ver y pedir.
   function preparar() {
     negocio = datos.negocio || {};
     aplicarTipografia();
+    aplicarTamanoTitulos();
     claveGuardado = "carta-pedido:" + slug(negocio.nombre || "carta");
     items = {};
     var idsCategorias = { ofertas: true };
