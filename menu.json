@@ -196,13 +196,19 @@
           "descripcion": "x1 Medallón de carne de 110g, Pan Brioche, Queso Dambo, Lechuga y Tomate.",
           "variantes": [
             {
-              "nombre": "PERRO",
+              "nombre": "Hamburguesa de la Casa Completa - Simple",
               "precio": 1500
             },
             {
-              "nombre": "amburguesa",
+              "nombre": "Hamburguesa de la Casa Completa - Doble",
               "precio": 5000,
-              "foto": "fotos/hamburguesa-de-la-casa-completa-simple-amburguesa.webp"
+              "foto": "fotos/hamburguesa-de-la-casa-completa-simple-doble-2.webp",
+              "foto_ajuste": {
+                "zoom": 0.888,
+                "x": 50,
+                "y": 50,
+                "proporcion": 1.5009
+              }
             }
           ],
           "foto": "fotos/hamburguesa-completa-2.webp",
