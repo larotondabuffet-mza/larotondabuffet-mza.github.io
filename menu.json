@@ -1,8 +1,8 @@
 {
   "negocio": {
-    "nombre": "MORFI - CLUB",
-    "subtitulo": "Cafetería · Comida Rapida",
-    "direccion": "Mendoza",
+    "nombre": "La Rotonda Buffet",
+    "subtitulo": "Cafetería y Rotiseria · Comida Rapida",
+    "direccion": "Timoteo Gordillo 303 - Mendoza",
     "horario": "Lunes a sábado de 7.00 a 23.00 h",
     "whatsapp": "2612641587",
     "instagram": "morficlub",
@@ -21,7 +21,14 @@
       "x": 50.1,
       "y": 67.8,
       "proporcion": 1
-    }
+    },
+    "pagos": "Efectivo - QR - Debito/Credito",
+    "horarios": [
+      {
+        "desde": "07:00",
+        "hasta": "23:00"
+      }
+    ]
   },
   "actualizado": "2026-12-10",
   "ofertas": [
