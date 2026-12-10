@@ -197,14 +197,7 @@
           "variantes": [
             {
               "nombre": "PERRO",
-              "precio": 1500,
-              "foto": "fotos/hamburguesa-de-la-casa-completa-simple-perro.webp",
-              "foto_ajuste": {
-                "zoom": 0.75,
-                "x": 50,
-                "y": 50,
-                "proporcion": 1.7778
-              }
+              "precio": 1500
             }
           ],
           "foto": "fotos/hamburguesa-completa-2.webp",
