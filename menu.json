@@ -198,6 +198,10 @@
             {
               "nombre": "PERRO",
               "precio": 1500
+            },
+            {
+              "nombre": "amburguesa",
+              "foto": "fotos/hamburguesa-de-la-casa-completa-simple-amburguesa.webp"
             }
           ],
           "foto": "fotos/hamburguesa-completa-2.webp",
