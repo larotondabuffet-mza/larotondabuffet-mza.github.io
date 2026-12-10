@@ -1130,7 +1130,7 @@
     var conFotos = opcionesConFoto(it);
     var html =
       '<button class="hoja-cerrar" type="button" data-cerrar="1" aria-label="Cerrar">' + ICONO.cerrar + "</button>" +
-      '<div class="hoja-foto">' + fotoHTML(it.variantes.length ? fotoDeOpcion(it, it.variantes[0].nombre) : it, 800, 600, false, it.nombre) + sellos(it) + "</div>" +
+      '<div class="hoja-foto">' + fotoHTML(it.foto || !it.variantes.length ? it : fotoDeOpcion(it, it.variantes[0].nombre), 800, 600, false, it.nombre) + sellos(it) + "</div>" +
       '<div class="hoja-cuerpo">' +
         (it.validez ? '<p class="hoja-validez' + (it.vigente ? "" : " mas-tarde") + '">' + ICONO.reloj + esc(it.validez) + "</p>" : "") +
         '<h2 id="hoja-titulo">' + esc(it.nombre) + "</h2>" +
@@ -1159,6 +1159,7 @@
   }
 
   // Si las opciones tienen foto propia, la foto grande muestra la elegida.
+  // Al abrir se ve la misma foto que la tarjeta que tocó el cliente; cambia recién cuando elige una opción.
   function cambiarFotoDetalle() {
     var it = items[seleccion.id];
     var caja = hojaCaja.querySelector(".hoja-foto");
