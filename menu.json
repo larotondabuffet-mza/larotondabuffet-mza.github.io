@@ -201,6 +201,7 @@
             },
             {
               "nombre": "amburguesa",
+              "precio": 5000,
               "foto": "fotos/hamburguesa-de-la-casa-completa-simple-amburguesa.webp"
             }
           ],
