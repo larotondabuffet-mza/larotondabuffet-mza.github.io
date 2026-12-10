@@ -49,16 +49,16 @@
       "etiqueta": "Combo"
     },
     {
-      "titulo": "2x1 en licuados",
-      "descripcion": "Llevá 2 licuados y pagá 1. Ideal para la merienda.",
+      "titulo": "Licuado de Fruta (Leche o Agua)",
+      "descripcion": "Vaso de 500cc, Frutas, Leche y Azucar (se puede pedir con edulcorante tambien)",
       "precio": 3900,
       "precio_anterior": 7800,
-      "foto": "fotos/2x1-en-licuados.webp",
+      "foto": "fotos/2x1-en-licuados-2.webp",
       "foto_ajuste": {
-        "zoom": 0.617,
+        "zoom": 0.74,
         "x": 50,
-        "y": 100,
-        "proporcion": 0.9138
+        "y": 50,
+        "proporcion": 1.1511
       },
       "etiqueta": "2x1"
     },
