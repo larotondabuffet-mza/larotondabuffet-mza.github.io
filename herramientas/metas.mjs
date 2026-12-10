@@ -71,8 +71,7 @@ const ICONOS = [["fotos/icono-32.png", 32], ["fotos/icono-180.png", 180], ["foto
 function recorteCuadrado(ancho, alto, aj) {
   // Igual que .encuadre en estilos.css, con un marco cuadrado.
   const r = ancho / alto;
-  // Un 10 % más de aire que en la carta: el celular redondea las puntas del ícono y cortaría el logo.
-  const z = Math.max(1, (aj && aj.zoom > 0 ? aj.zoom : 1) / 1.1);
+  const z = aj && aj.zoom > 0 ? aj.zoom : 1;
   const x = aj && aj.x != null ? aj.x / 100 : 0.5;
   const y = aj && aj.y != null ? aj.y / 100 : 0.5;
   const anchoMarcos = Math.max(1, r) * z; // ancho de la foto medido en "marcos"
@@ -96,9 +95,18 @@ async function armarIconos(n) {
     .extend({ ...extra, background: "#2B1408" })
     .extract({ left: c.left + extra.left, top: c.top + extra.top, width: c.width, height: c.height })
     .flatten({ background: "#2B1408" }).png().toBuffer();
+  // Igual que en la carta: el logo en un círculo, acá sobre el color oscuro de la carta y con aire
+  // alrededor (el celular redondea las puntas del ícono).
+  const L = c.width;
+  const circulo = Buffer.from(`<svg width="${L}" height="${L}"><circle cx="${L / 2}" cy="${L / 2}" r="${L / 2}" fill="#fff"/></svg>`);
+  const redondo = await sharp(base).composite([{ input: circulo, blend: "dest-in" }]).png().toBuffer();
+  const borde = Math.round(L * 0.07);
+  const base2 = await sharp(redondo)
+    .extend({ top: borde, bottom: borde, left: borde, right: borde, background: "#2B1408" })
+    .flatten({ background: "#2B1408" }).png().toBuffer();
   const lineas = [];
   for (const [archivo, lado] of ICONOS) {
-    const datos = await sharp(base).resize(lado, lado).png({ compressionLevel: 9, palette: lado > 32 }).toBuffer();
+    const datos = await sharp(base2).resize(lado, lado).png({ compressionLevel: 9, palette: lado > 32 }).toBuffer();
     await fs.writeFile(path.join(RAIZ, archivo), datos);
     const v = huella(datos);
     if (lado === 180) lineas.push(`<link rel="apple-touch-icon" href="${archivo}?v=${v}">`);
