@@ -1,0 +1,33 @@
+# Carta digital — reglas para Claude
+
+El dueño no programa: explicarle todo en español simple y corto.
+El dueño edita `menu.json` y `fotos/` seguido desde el celular (editor online): **no tocarlos** sin que lo pida,
+y antes de publicar siempre `git fetch rotonda` + rebase sobre `rotonda/main`.
+
+## Publicar (pedido del dueño, obligatorio)
+
+Se publica **solo** cuando el dueño dice "publicá" para esos cambios. Antes de cada publicación:
+
+1. Anotar en la tabla de abajo la versión que está publicada **ahora** (número siguiente, fecha, commit completo
+   de `rotonda/main`, qué tenía). Ese commit queda guardado para siempre en la historia de `main`
+   (nunca se hace force-push ni se borra historia).
+2. Recién después publicar (`git push rotonda <rama>:main`) y comprobar que la carta nueva está en línea.
+
+(Las etiquetas de git no se pueden subir desde las sesiones en la nube: GitHub responde 403. Por eso la tabla.)
+
+## Volver atrás
+
+Cuando el dueño diga "volvé atrás" / "no me gusta, volvé a la de antes":
+
+1. Mostrarle las últimas versiones de la tabla (número, fecha, qué tenía) y esperar su OK.
+2. Traer **solo los archivos de diseño** de esa versión, sin perder lo que el dueño cargó después
+   (productos, precios, fotos):
+   `git checkout <commit> -- carta.js estilos.css index.html herramientas/editor`
+   NO traer `menu.json`, `fotos/`, `qr/` ni `qr.config.json`.
+3. Commit "vuelta a versión N", publicar, comprobar en línea y avisarle. No borrar historia.
+
+## Versiones publicadas
+
+| Versión | Publicada hasta | Commit | Qué tenía |
+|---|---|---|---|
+| 1 | 11/12/2026 | `eafbdbe4db2a7d0d5fe1a782eed8a2d02c012679` | Carta antes de las 9 mejoras de diseño del 11/12 (la que le gustaba al dueño). |
