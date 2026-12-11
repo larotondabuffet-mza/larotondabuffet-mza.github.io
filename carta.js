@@ -812,7 +812,7 @@
     var html = "";
     if (ofertas.length) {
       html += '<section class="seccion seccion-ofertas" id="ofertas">' +
-        '<div class="seccion-cabeza"><h2>🔥 Ofertas</h2>' +
+        '<div class="seccion-cabeza"><h2><span class="seccion-emoji" aria-hidden="true">🔥</span>Ofertas</h2>' +
           (ofertas.length > 1 ? '<span class="deslizar">Deslizá para ver más</span>' : "") + "</div>" +
         '<div class="carrusel' + (ofertas.length === 1 ? " carrusel-uno" : "") + '">' + ofertas.map(tarjetaOferta).join("") + "</div>" +
       "</section>";
