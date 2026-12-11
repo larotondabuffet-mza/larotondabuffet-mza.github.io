@@ -1189,6 +1189,19 @@
         : "");
     abrirHoja("detalle", html);
     actualizarBotonAgregar();
+    mostrarOpciones();
+  }
+
+  // Si alguna opción queda tapada por el botón "Agregar" (celulares chicos, nombres largos), la ventana
+  // baja apenas lo justo para que se vean todas: así nadie se pierde la "Simple" o la "Grande".
+  // Baja como mucho un tercio de la foto, para que la foto siga a la vista.
+  function mostrarOpciones() {
+    var opciones = hojaCaja.querySelectorAll(".opcion");
+    var pie = hojaCaja.querySelector(".hoja-pie");
+    var foto = hojaCaja.querySelector(".hoja-foto");
+    if (opciones.length < 2 || !pie || !foto) return;
+    var falta = opciones[opciones.length - 1].getBoundingClientRect().bottom + 8 - pie.getBoundingClientRect().top;
+    if (falta > 0) hojaCaja.scrollTop = Math.min(falta, foto.offsetHeight / 3);
   }
 
   // Si las opciones tienen foto propia, la foto grande muestra la elegida.
