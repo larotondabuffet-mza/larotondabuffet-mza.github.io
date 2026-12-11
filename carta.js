@@ -1409,7 +1409,8 @@
     avisoFlotante.textContent = texto;
     avisoFlotante.className = "aviso-flotante visible" + (duracion ? " largo" : "");
     clearTimeout(temporizadorAviso);
-    temporizadorAviso = setTimeout(ocultarAviso, duracion || 1800);
+    // Los avisos largos duran un poco más para que se alcancen a leer (de 1,9 a 3,5 segundos).
+    temporizadorAviso = setTimeout(ocultarAviso, duracion || Math.min(3500, 1500 + texto.length * 25));
   }
 
   function ocultarAviso() {
