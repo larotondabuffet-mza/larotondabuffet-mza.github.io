@@ -769,8 +769,9 @@
       ICONO.mas + '<span class="mas-cantidad" aria-hidden="true"></span></button>';
   }
 
-  function tarjetaProducto(p) {
-    return '<article class="prod' + (p.destacado ? " prod-destacado" : "") + '" data-texto="' + esc(p.buscar) + '">' +
+  // solo = último de una cantidad impar: en el celular va a lo ancho, así no queda un hueco al lado.
+  function tarjetaProducto(p, solo) {
+    return '<article class="prod' + (p.destacado ? " prod-destacado" : solo ? " prod-solo" : "") + '" data-texto="' + esc(p.buscar) + '">' +
       '<button class="prod-abrir" type="button" data-abrir="' + esc(p.id) + '">' +
         '<span class="prod-foto">' + fotoHTML(p, 600, 600, true) + sellos(p) +
           (p.destacado ? '<span class="sello sello-destacado">' + ICONO.estrella + "Recomendado</span>" : "") +
@@ -818,9 +819,13 @@
       "</section>";
     }
     html += categorias.map(function (c) {
+      // Los recomendados ocupan la fila entera; los demás van de a dos.
+      var comunes = c.productos.filter(function (p) { return !p.destacado; }).length;
       return '<section class="seccion" id="' + esc(c.id) + '">' +
         '<div class="seccion-cabeza"><h2>' + (c.emoji ? '<span class="seccion-emoji" aria-hidden="true">' + esc(c.emoji) + "</span>" : "") + esc(c.nombre) + "</h2></div>" +
-        '<div class="grilla">' + c.productos.map(tarjetaProducto).join("") + "</div>" +
+        '<div class="grilla">' + c.productos.map(function (p, i) {
+          return tarjetaProducto(p, comunes % 2 === 1 && i === c.productos.length - 1);
+        }).join("") + "</div>" +
       "</section>";
     }).join("");
     html += '<p class="sin-resultados" id="sin-resultados" hidden></p>';

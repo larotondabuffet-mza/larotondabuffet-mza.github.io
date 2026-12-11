@@ -389,6 +389,16 @@ a.dato span { text-decoration: underline; text-decoration-color: rgba(252, 233, 
 .prod-destacado .prod-precio { font-size: 28px; }
 @media (min-width: 640px) { .prod-destacado { grid-column: span 2; } }
 
+/* Último producto de una cantidad impar (celular, 2 columnas): a lo ancho, con la foto al costado,
+   así no queda un hueco vacío al lado. */
+@media (max-width: 639px) {
+  .prod-solo { grid-column: 1 / -1; }
+  .prod-solo .prod-abrir { flex-direction: row; }
+  .prod-solo .prod-foto { flex: none; width: 44%; }
+  .prod-solo .prod-texto { padding: 12px 14px; }
+  .prod-solo .prod-desc { -webkit-line-clamp: 3; }
+}
+
 /* Fotos (y emoji de reserva si no hay foto) */
 .prod-foto img, .oferta-foto img, .hoja-foto img, .sug-foto img, .linea-foto img {
   position: absolute;
@@ -956,6 +966,7 @@ span.encuadre > .relleno { display: none; }
 @supports not (aspect-ratio: 1 / 1) {
   .prod-foto, .sug-foto { height: 0; padding-top: 100%; }
   .prod-destacado .prod-foto { padding-top: 56.25%; }
+  @media (max-width: 639px) { .prod-solo .prod-foto { padding-top: 44%; } }
   .oferta-foto { height: 0; padding-top: 62.5%; }
   .hoja-foto { height: 0; padding-top: 75%; }
 }
