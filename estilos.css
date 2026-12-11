@@ -428,6 +428,9 @@ a.dato span { text-decoration: underline; text-decoration-color: rgba(252, 233, 
   line-height: 1;
 }
 .prod-destacado .sin-foto, .oferta-foto .sin-foto { font-size: 64px; }
+/* La foto aparece suave cuando terminó de cargar (carta.js le pone "lista"); mientras, se ve el emoji. */
+img.suave { opacity: 0; transition: opacity 0.3s ease-out; }
+img.suave.lista { opacity: 1; }
 
 /* Foto acomodada en el editor (zoom y posición). Es la misma cuenta que hace el editor:
    --r = ancho/alto de la foto, --z = zoom (1 = llena justo el recuadro), --x/--y = posición (0 a 1). */

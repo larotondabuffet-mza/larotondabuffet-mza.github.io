@@ -91,14 +91,25 @@
     return { zoom: entre(a.zoom, 0.1, 5, 1), x: entre(a.x, 0, 100, 50), y: entre(a.y, 0, 100, 50), proporcion: r };
   }
 
+  // Las fotos aparecen suave cuando terminan de cargar (en vez de dibujarse de a pedazos).
+  // Las que ya cargaron una vez (al buscar, al abrir un producto) salen enteras al instante, sin parpadear.
+  var fotosListas = {};
+  document.addEventListener("load", function (e) {
+    var img = e.target;
+    if (!img || img.tagName !== "IMG" || !img.classList.contains("suave")) return;
+    fotosListas[img.getAttribute("src")] = true;
+    img.classList.add("lista");
+  }, true);
+
   // Foto acomodada: la cuenta del tamaño y la posición la hace estilos.css (.encuadre).
   // Si la foto quedó más chica que el recuadro, atrás va la misma foto borrosa de relleno.
   function fotoAjustada(src, aj, atributos) {
-    var img = '<img src="' + esc(src) + '" ' + atributos + ' onerror="this.style.display=\'none\'">';
+    var clase = fotosListas[src] ? "suave lista" : "suave";
+    var img = '<img class="' + clase + '" src="' + esc(src) + '" ' + atributos + ' onerror="this.style.display=\'none\'">';
     if (!aj) return img;
     var estilo = "--r:" + aj.proporcion + ";--z:" + aj.zoom + ";--x:" + aj.x / 100 + ";--y:" + aj.y / 100;
     return '<span class="encuadre" style="' + estilo + '">' +
-      (aj.zoom < 1 ? '<img class="relleno" src="' + esc(src) + '" alt="" aria-hidden="true" onerror="this.style.display=\'none\'">' : "") +
+      (aj.zoom < 1 ? '<img class="relleno ' + clase + '" src="' + esc(src) + '" alt="" aria-hidden="true" onerror="this.style.display=\'none\'">' : "") +
       img + "</span>";
   }
 
