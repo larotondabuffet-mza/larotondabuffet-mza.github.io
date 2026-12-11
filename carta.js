@@ -1002,6 +1002,15 @@
     return 0;
   }
 
+  // Plata que se ahorra con el precio de oferta (precio de antes − precio de ahora). 0 = no está rebajado.
+  function ahorroDe(it) {
+    return it && !it.variantes.length && descuento(it.precio, it.antes) > 0 ? it.antes - it.precio : 0;
+  }
+
+  function ahorroPedido() {
+    return pedido.reduce(function (s, l) { return s + ahorroDe(items[l.id]) * l.cantidad; }, 0);
+  }
+
   function totalPedido() {
     return pedido.reduce(function (s, l) { return s + precioLinea(l) * l.cantidad; }, 0);
   }
@@ -1179,7 +1188,7 @@
                 '<span class="opcion-precio">' + precioHTML(v.precio) + "</span>" +
               "</label>";
             }).join("") + "</fieldset>"
-          : precioBloque(it, "hoja-precio")) +
+          : precioBloque(it, "hoja-precio") + (ahorroDe(it) ? '<p class="ahorro">Ahorrás ' + pesos(ahorroDe(it)) + "</p>" : "")) +
         (!it.vigente ? '<p class="hoja-nota">Todavía no se puede pedir: ' + esc(it.validez.charAt(0).toLowerCase() + it.validez.slice(1)) + ".</p>" : "") +
         (it.precio === null && !it.variantes.length ? '<p class="hoja-nota">Consultá el precio en el local.</p>' : "") +
         sugerenciasHTML(sugerir([it.id], it.categoria, 4), "Va bien con") +
@@ -1302,6 +1311,7 @@
           }).join("") +
         "</ul>" +
         '<div class="total"><span>Total</span><strong>' + total + "</strong></div>" +
+        (ahorroPedido() ? '<p class="ahorro ahorro-total">Con las ofertas ahorrás ' + pesos(ahorroPedido()) + "</p>" : "") +
         sugerenciasHTML(sugerenciasPedido(idsEnPedido), "¿Le sumás algo?") +
         (whatsapp ? formularioHTML() : "") +
         '<p class="hoja-nota">' + (whatsapp

@@ -727,6 +727,18 @@ span.encuadre > .relleno { display: none; }
 .hoja-detalle .hoja-cuerpo h2 { padding-right: 0; }
 .hoja-desc { margin: 0 0 12px; color: var(--suave); font-size: 16px; }
 .hoja-precio { margin: 6px 0 4px; font-size: 34px; }
+/* "Ahorrás $ 2.900": la plata concreta convence más que el porcentaje. */
+.ahorro {
+  display: inline-block;
+  margin: 4px 0 6px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: #FFF0EA;
+  color: var(--rojo);
+  font-weight: 800;
+  font-size: 14.5px;
+}
+.ahorro-total { display: block; margin: 8px 0 0; text-align: center; }
 .hoja-validez {
   display: inline-flex;
   align-items: center;
