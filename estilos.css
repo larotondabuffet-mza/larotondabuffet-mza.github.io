@@ -245,6 +245,20 @@ a.dato span { text-decoration: underline; text-decoration-color: rgba(252, 233, 
   font: inherit;
   font-size: 16px; /* 16 px o más: el iPhone no hace zoom al escribir */
 }
+/* Escribiendo: un solo halo naranja suave (antes, borde marrón + anillo naranja separado). */
+.buscador input:focus { outline: none; box-shadow: 0 0 0 4px rgba(255, 135, 50, 0.35); }
+/* La cruz para borrar lo escrito, con el color de la carta (la de fábrica sale azul). */
+.buscador input::-webkit-search-cancel-button {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 18px;
+  height: 18px;
+  margin-left: 8px;
+  background: var(--marron);
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 5l14 14M19 5L5 19' stroke='%23000' stroke-width='3.2' stroke-linecap='round'/%3E%3C/svg%3E") center / 100% no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 5l14 14M19 5L5 19' stroke='%23000' stroke-width='3.2' stroke-linecap='round'/%3E%3C/svg%3E") center / 100% no-repeat;
+  cursor: pointer;
+}
 .buscador button { border: 0; background: none; color: var(--marron); font-weight: 800; padding: 0 6px; }
 
 /* ---------- Secciones ---------- */
