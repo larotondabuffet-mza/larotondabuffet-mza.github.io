@@ -690,11 +690,15 @@
     } else if (negocio.horario) {
       info.push('<li><span class="dato">' + ICONO.reloj + "<span>" + esc(negocio.horario) + "</span></span></li>");
     }
+    // Los medios de pago antes que la dirección: en la mesa es lo que más se pregunta.
+    if (negocio.pagos) info.push('<li><span class="dato">' + ICONO.tarjeta + "<span>" + esc(negocio.pagos) + "</span></span></li>");
     if (negocio.direccion) {
       info.push('<li><a class="dato" href="' + esc(enlaceMapa()) + '" target="_blank" rel="noopener">' + ICONO.ubicacion + "<span>" + esc(negocio.direccion) + "</span></a></li>");
     }
-    if (negocio.pagos) info.push('<li><span class="dato">' + ICONO.tarjeta + "<span>" + esc(negocio.pagos) + "</span></span></li>");
-    $("datos-negocio").innerHTML = info.join("");
+    var datosNegocio = $("datos-negocio");
+    datosNegocio.innerHTML = info.join("");
+    datosNegocio.scrollLeft = 0;
+    marcarBordes(datosNegocio);
   }
 
   // Filas que se deslizan de costado: marca de qué lado hay más para esfumar solo ese borde.
@@ -706,7 +710,11 @@
     if (fila.classList.contains("mas-der") !== der) fila.classList.toggle("mas-der", der);
   }
   pildoras.addEventListener("scroll", function () { marcarBordes(pildoras); }, { passive: true });
-  window.addEventListener("resize", function () { marcarBordes(pildoras); });
+  $("datos-negocio").addEventListener("scroll", function () { marcarBordes($("datos-negocio")); }, { passive: true });
+  window.addEventListener("resize", function () {
+    marcarBordes(pildoras);
+    marcarBordes($("datos-negocio"));
+  });
 
   function dibujarPildoras() {
     var html = "";

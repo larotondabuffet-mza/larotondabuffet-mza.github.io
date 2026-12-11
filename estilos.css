@@ -47,7 +47,7 @@ svg { display: block; width: 20px; height: 20px; flex: none; }
   position: relative;
   background: var(--oscuro);
   color: #FFF;
-  padding-bottom: 18px;
+  padding-bottom: 14px;
 }
 .portada-foto {
   position: relative;
@@ -58,7 +58,8 @@ svg { display: block; width: 20px; height: 20px; flex: none; }
     radial-gradient(circle at 85% 0%, rgba(214, 35, 0, 0.35), transparent 40%),
     linear-gradient(135deg, #6B2E15, var(--oscuro));
 }
-.portada.con-foto .portada-foto { height: 230px; }
+/* Más baja en celulares chicos: así en la primera pantalla ya se ve comida. */
+.portada.con-foto .portada-foto { height: clamp(140px, 24vh, 220px); }
 .portada-foto img { width: 100%; height: 100%; object-fit: cover; }
 .portada-foto::after {
   content: "";
@@ -126,17 +127,23 @@ h1 {
 }
 .subtitulo { margin: 4px 0 0; color: #F6D9C2; font-size: 15px; font-weight: 600; }
 .subtitulo:empty { display: none; }
+/* Horario, pagos y dirección en una sola fila que se desliza (antes eran 3 renglones que empujaban
+   la comida para abajo). */
 .datos-negocio {
   max-width: 1000px;
-  margin: 14px auto 0;
+  margin: 12px auto 0;
   padding: 0 16px;
   list-style: none;
   display: flex;
-  flex-wrap: wrap;
   gap: 8px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
 }
+.datos-negocio::-webkit-scrollbar { display: none; }
+.datos-negocio::after { content: ""; flex: none; width: 8px; } /* aire al final al deslizar */
 .datos-negocio:empty { display: none; }
-.datos-negocio li { display: flex; min-width: 0; }
+.datos-negocio li { display: flex; flex: none; }
 .dato {
   display: inline-flex;
   align-items: center;
@@ -150,6 +157,7 @@ h1 {
   font-size: 13.5px;
   font-weight: 700;
   line-height: 1.25;
+  white-space: nowrap;
   text-decoration: none;
 }
 .dato svg { width: 16px; height: 16px; color: var(--naranja); }
