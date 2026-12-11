@@ -697,6 +697,17 @@
     $("datos-negocio").innerHTML = info.join("");
   }
 
+  // Filas que se deslizan de costado: marca de qué lado hay más para esfumar solo ese borde.
+  function marcarBordes(fila) {
+    if (!fila) return;
+    var izq = fila.scrollLeft > 4;
+    var der = fila.scrollLeft + fila.clientWidth < fila.scrollWidth - 4;
+    if (fila.classList.contains("mas-izq") !== izq) fila.classList.toggle("mas-izq", izq);
+    if (fila.classList.contains("mas-der") !== der) fila.classList.toggle("mas-der", der);
+  }
+  pildoras.addEventListener("scroll", function () { marcarBordes(pildoras); }, { passive: true });
+  window.addEventListener("resize", function () { marcarBordes(pildoras); });
+
   function dibujarPildoras() {
     var html = "";
     if (ofertas.length) html += '<button class="pildora pildora-ofertas" type="button" data-ir="ofertas">🔥 Ofertas</button>';
@@ -705,6 +716,8 @@
         (c.emoji ? esc(c.emoji) + " " : "") + esc(c.nombre) + "</button>";
     }).join("");
     pildoras.innerHTML = html;
+    pildoras.style.paddingRight = "";
+    marcarBordes(pildoras);
   }
 
   // Foto con el emoji de la categoría debajo: si la foto no carga, queda el emoji.
@@ -848,9 +861,16 @@
       b.setAttribute("aria-current", b === boton ? "true" : "false");
     });
     if (boton && pildoras.scrollTo) {
-      // Mueve la fila de categorías para que la activa quede a la vista, sin mover la página.
-      var izq = boton.offsetLeft - (pildoras.clientWidth - boton.offsetWidth) / 2;
-      pildoras.scrollTo({ left: Math.max(0, izq), behavior: "smooth" });
+      // Mueve la fila de categorías (sin mover la página) para que se vean enteras la activa y, si entra,
+      // la anterior: así a la izquierda nunca queda una pastilla cortada debajo de la lupa.
+      var base = pildoras.firstElementChild.offsetLeft;
+      var anterior = boton.previousElementSibling;
+      var desde = anterior && boton.offsetLeft + boton.offsetWidth - anterior.offsetLeft <= pildoras.clientWidth - 40 ? anterior : boton;
+      var objetivo = Math.max(0, desde.offsetLeft - base);
+      var maximo = pildoras.scrollWidth - pildoras.clientWidth;
+      // Con las últimas categorías la fila no llega: se suma espacio al final para que llegue.
+      if (objetivo > maximo) pildoras.style.paddingRight = (28 + objetivo - maximo) + "px";
+      pildoras.scrollTo({ left: objetivo, behavior: "smooth" });
     }
   }
 
