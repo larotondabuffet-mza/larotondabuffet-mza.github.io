@@ -110,43 +110,6 @@
           "destacado": true
         },
         {
-          "nombre": "Cortado",
-          "descripcion": "Espresso con un toque de leche.  asdasasd",
-          "precio": 2800,
-          "foto": "fotos/cortado-4.webp",
-          "foto_ajuste": {
-            "zoom": 0.891,
-            "x": 50,
-            "y": 50,
-            "proporcion": 1.7738
-          },
-          "disponible": false
-        },
-        {
-          "nombre": "Submarino",
-          "descripcion": "Leche caliente con barra de chocolate para derretir.",
-          "precio": 3500,
-          "foto": "fotos/submarino.webp",
-          "foto_ajuste": {
-            "zoom": 0.75,
-            "x": 50,
-            "y": 50,
-            "proporcion": 0.75
-          }
-        },
-        {
-          "nombre": "Capuchino Italiano",
-          "descripcion": "Leche caliente con café y cremosa capa de espuma con cacao en polvo",
-          "precio": 3800,
-          "foto": "fotos/capuchino-italiano.webp",
-          "foto_ajuste": {
-            "zoom": 0.67,
-            "x": 50,
-            "y": 50,
-            "proporcion": 0.6663
-          }
-        },
-        {
           "nombre": "Cafe Solo - Grande",
           "descripcion": "Cafe de grano recien molido, preparado en maquina.",
           "precio": 2500,
@@ -167,6 +130,30 @@
             "x": 50,
             "y": 50,
             "proporcion": 1.5009
+          }
+        },
+        {
+          "nombre": "Capuchino Italiano",
+          "descripcion": "Leche caliente con café y cremosa capa de espuma con cacao en polvo",
+          "precio": 3800,
+          "foto": "fotos/capuchino-italiano.webp",
+          "foto_ajuste": {
+            "zoom": 0.67,
+            "x": 50,
+            "y": 50,
+            "proporcion": 0.6663
+          }
+        },
+        {
+          "nombre": "Submarino",
+          "descripcion": "Leche caliente con barra de chocolate para derretir.",
+          "precio": 3500,
+          "foto": "fotos/submarino.webp",
+          "foto_ajuste": {
+            "zoom": 0.75,
+            "x": 50,
+            "y": 50,
+            "proporcion": 0.75
           }
         }
       ]
@@ -197,7 +184,7 @@
           }
         },
         {
-          "nombre": "Alfajor de maicenaa",
+          "nombre": "Alfajor de Maicena",
           "descripcion": "Casero, con dulce de leche y coco rallado.",
           "precio": 1000,
           "foto": "fotos/alfajor-de-maicenaa.webp",
