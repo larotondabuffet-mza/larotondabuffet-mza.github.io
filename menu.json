@@ -148,11 +148,11 @@
           "nombre": "Submarino",
           "descripcion": "Leche caliente con barra de chocolate para derretir.",
           "precio": 3500,
-          "foto": "fotos/submarino.webp",
+          "foto": "fotos/submarino.jpg",
           "foto_ajuste": {
-            "zoom": 0.75,
-            "x": 50,
-            "y": 50,
+            "zoom": 0.93,
+            "x": 53.8,
+            "y": 36.9,
             "proporcion": 0.75
           }
         }
@@ -168,7 +168,13 @@
           "descripcion": "De manteca, recién horneadas.",
           "precio": 2400,
           "precio_anterior": 3000,
-          "foto": "fotos/medialunas-x3.webp",
+          "foto": "fotos/medialunas-x3.jpg",
+          "foto_ajuste": {
+            "zoom": 0.74,
+            "x": 50,
+            "y": 50,
+            "proporcion": 1.7778
+          },
           "etiqueta": "Promo"
         },
         {
@@ -277,6 +283,17 @@
           "descripcion": "Masa, 250gr de Queso y Salsa",
           "precio": 9000,
           "foto": "fotos/pizza-muzzarella.jpg"
+        },
+        {
+          "nombre": "Milanesa Napolitana - Al Plato",
+          "precio": 11500,
+          "foto": "fotos/milanesa-napolitana-al-plato.jpg",
+          "foto_ajuste": {
+            "zoom": 0.67,
+            "x": 50,
+            "y": 50,
+            "proporcion": 1.5009
+          }
         }
       ]
     },
