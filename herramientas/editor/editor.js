@@ -1152,6 +1152,9 @@ function tarjetaCategoria(c, ci) {
         oninput: (e) => { c.nombre = e.target.value; marcar(); },
       }),
       el("span", { class: "cuenta" }, productos.length === 1 ? "1 producto" : `${productos.length} productos`),
+      productos.filter((p) => p.nombre && p.disponible !== false).length > 1
+        ? el("button", { type: "button", class: "btn secundario chico ordenar-fotos", title: "Ver los productos como en el celular y ordenarlos arrastrando las fotos", onclick: () => abrirOrdenFotos(c) }, "🖼 Ordenar fotos")
+        : null,
       interruptor(!oculta, oculta ? "Oculta" : "Visible", (on) => {
         if (on) delete c.disponible;
         else c.disponible = false;
@@ -1182,6 +1185,179 @@ function tarjetaCategoria(c, ci) {
         dibujar();
       },
     }, "+ Agregar producto"));
+}
+
+// ---------- Ordenar con fotos (arrastrando, como se ve en el celular del cliente) ----------
+
+function precioCorto(p) {
+  const tamanos = (Array.isArray(p.variantes) ? p.variantes : []).map((v) => v.precio).filter((n) => n != null && n !== "");
+  if (tamanos.length > 1) return "desde $ " + pesos(Math.min(...tamanos));
+  const n = tamanos.length ? tamanos[0] : p.precio;
+  return n != null && n !== "" ? "$ " + pesos(n) : "";
+}
+
+function abrirOrdenFotos(c) {
+  const productos = c.productos || [];
+  // Igual que la carta: solo lo que está en venta, los ⭐ Recomendados primero y en grande.
+  const enCarta = (p) => p && p.nombre && p.disponible !== false;
+  const grupos = {
+    grandes: productos.filter((p) => enCarta(p) && p.destacado),
+    comunes: productos.filter((p) => enCarta(p) && !p.destacado),
+  };
+  const fuera = productos.length - grupos.grandes.length - grupos.comunes.length;
+  const grilla = el("div", { class: "orden-grilla" });
+  const dialogo = $("#dialogo");
+
+  // Cada foto se arma una sola vez y después solo se cambia de lugar: si se rearmara,
+  // el celular perdería el dedo que la está arrastrando.
+  const tarjetas = new Map();
+  function tarjetaDe(p, grupo) {
+    if (!tarjetas.has(p)) {
+      const t = el("div", { class: "orden-prod" },
+        el("span", { class: "orden-foto" }, p.foto ? imagenEncuadrada(p.foto, p.foto_ajuste) : el("span", { class: "orden-emoji" }, c.emoji || "🍽️")),
+        el("span", { class: "orden-texto" }, el("b", {}, p.nombre), el("small", {}, precioCorto(p))));
+      t._p = p;
+      t._grupo = grupo;
+      tarjetas.set(p, t);
+    }
+    return tarjetas.get(p);
+  }
+
+  function dibujarGrilla(arrastrado) {
+    const orden = [];
+    for (const grupo of ["grandes", "comunes"]) {
+      const lista = grupos[grupo];
+      lista.forEach((p, i) => {
+        const solo = grupo === "comunes" && lista.length % 2 === 1 && i === lista.length - 1;
+        const t = tarjetaDe(p, grupo);
+        t.className = "orden-prod" + (grupo === "grandes" ? " grande" : solo ? " solo" : "") + (p === arrastrado ? " hueco" : "");
+        orden.push(t);
+      });
+    }
+    orden.forEach((t, i) => { if (grilla.children[i] !== t) grilla.insertBefore(t, grilla.children[i] || null); });
+  }
+
+  // ----- Arrastrar: con el mouse enseguida; con el dedo, después de dejarlo apretado un momento -----
+  let toque = null; // { p, grupo, x, y, tarjeta, espera }
+  let arrastre = null; // { p, grupo, flotante, dx, dy, ignorar }
+  let ultimoY = 0;
+
+  function empezar(e) {
+    const tarjeta = e.target.closest(".orden-prod");
+    if (!tarjeta || e.button > 0) return;
+    toque = { p: tarjeta._p, grupo: tarjeta._grupo, x: e.clientX, y: e.clientY, tarjeta, tipo: e.pointerType };
+    if (e.pointerType === "mouse") e.preventDefault();
+    else toque.espera = setTimeout(() => agarrar(toque.x, toque.y), 280);
+  }
+
+  function agarrar(x, y) {
+    if (!toque) return;
+    const r = toque.tarjeta.getBoundingClientRect();
+    const flotante = toque.tarjeta.cloneNode(true);
+    flotante.classList.add("flotante");
+    Object.assign(flotante.style, { width: r.width + "px", height: r.height + "px", left: r.left + "px", top: r.top + "px" });
+    dialogo.appendChild(flotante); // dentro de la ventana: si no, quedaría tapada por ella
+    arrastre = { p: toque.p, grupo: toque.grupo, flotante, dx: x - r.left, dy: y - r.top, ignorar: null };
+    ultimoY = y;
+    dibujarGrilla(arrastre.p);
+    try { if (navigator.vibrate) navigator.vibrate(15); } catch { /* sin vibración */ }
+    requestAnimationFrame(desplazar);
+  }
+
+  function moverDedo(e) {
+    if (toque && !arrastre) {
+      const lejos = Math.hypot(e.clientX - toque.x, e.clientY - toque.y) > 8;
+      if (toque.tipo === "mouse" && lejos) agarrar(e.clientX, e.clientY);
+      else if (lejos) { clearTimeout(toque.espera); toque = null; } // se movió antes: quiere bajar la pantalla
+      return;
+    }
+    if (!arrastre) return;
+    e.preventDefault();
+    ultimoY = e.clientY;
+    arrastre.flotante.style.left = e.clientX - arrastre.dx + "px";
+    arrastre.flotante.style.top = e.clientY - arrastre.dy + "px";
+    const debajo = document.elementFromPoint(e.clientX, e.clientY);
+    const otra = debajo && debajo.closest(".orden-prod");
+    if (!otra || otra._p === arrastre.p || otra._grupo !== arrastre.grupo) { if (otra && otra._p !== arrastre.ignorar) arrastre.ignorar = null; return; }
+    if (otra._p === arrastre.ignorar) return; // recién cambiada: evita que salte de un lado a otro
+    const lista = grupos[arrastre.grupo];
+    const desde = lista.indexOf(arrastre.p);
+    const hasta = lista.indexOf(otra._p);
+    lista.splice(desde, 1);
+    lista.splice(hasta, 0, arrastre.p);
+    arrastre.ignorar = otra._p;
+    dibujarGrilla(arrastre.p);
+  }
+
+  function soltar() {
+    if (toque) clearTimeout(toque.espera);
+    toque = null;
+    if (!arrastre) return;
+    arrastre.flotante.remove();
+    arrastre = null;
+    dibujarGrilla();
+  }
+
+  // Si se arrastra cerca del borde de la ventana, la ventana se desplaza sola.
+  function desplazar() {
+    if (!arrastre) return;
+    const r = dialogo.getBoundingClientRect();
+    const margen = 70;
+    if (ultimoY < r.top + margen) dialogo.scrollTop -= 10;
+    else if (ultimoY > r.bottom - margen) dialogo.scrollTop += 10;
+    requestAnimationFrame(desplazar);
+  }
+
+  // Mientras se arrastra con el dedo, la pantalla no se mueve.
+  const frenarPantalla = (e) => { if (arrastre) e.preventDefault(); };
+  grilla.addEventListener("pointerdown", empezar);
+  window.addEventListener("pointermove", moverDedo, { passive: false });
+  window.addEventListener("pointerup", soltar);
+  window.addEventListener("pointercancel", soltar);
+  window.addEventListener("touchmove", frenarPantalla, { passive: false });
+  grilla.addEventListener("contextmenu", (e) => e.preventDefault());
+
+  const original = productos.slice();
+  function cerrar() {
+    soltar();
+    window.removeEventListener("pointermove", moverDedo);
+    window.removeEventListener("pointerup", soltar);
+    window.removeEventListener("pointercancel", soltar);
+    window.removeEventListener("touchmove", frenarPantalla);
+    dialogo.classList.remove("dialogo-orden");
+  }
+  dialogo.addEventListener("close", cerrar, { once: true });
+
+  function guardarOrden() {
+    const nuevo = [...grupos.grandes, ...grupos.comunes];
+    let k = 0;
+    // Los agotados u ocultos quedan en su mismo lugar de la lista.
+    const lista = productos.map((p) => (enCarta(p) ? nuevo[k++] : p));
+    const cambio = lista.some((p, i) => p !== original[i]);
+    dialogo.close();
+    if (!cambio) return;
+    productos.splice(0, productos.length, ...lista);
+    marcar();
+    dibujar();
+    avisar(`Listo el nuevo orden de ${c.nombre || "la categoría"}. Acordate de guardar para que se vea en la carta.`);
+  }
+
+  dibujarGrilla();
+  dialogo.classList.add("dialogo-orden");
+  mostrarDialogo(`${c.emoji || ""} Ordenar ${c.nombre || "la categoría"}`.trim(), ...[
+    el("p", { class: "ayuda" }, "Así se ve en el celular del cliente. Arrastrá las fotos para cambiar el orden. En el celular: dejá el dedo apretado un momento sobre la foto y después arrastrala."),
+    grupos.grandes.length ? el("p", { class: "ayuda" }, "Los ⭐ Recomendados van siempre arriba y en grande.") : null,
+    grilla,
+    fuera ? el("p", { class: "ayuda" }, fuera === 1 ? "1 producto agotado o sin nombre no aparece acá (queda en su lugar)." : `${fuera} productos agotados o sin nombre no aparecen acá (quedan en su lugar).`) : null,
+    el("div", { class: "orden-botones" },
+      el("button", { type: "button", class: "btn secundario", onclick: () => dialogo.close() }, "Cancelar"),
+      el("button", { type: "button", class: "btn principal", onclick: guardarOrden }, "✓ Usar este orden")),
+  ].filter(Boolean));
+  // Que arranque desde arriba (con el título y la explicación a la vista).
+  requestAnimationFrame(() => {
+    if (document.activeElement && dialogo.contains(document.activeElement)) document.activeElement.blur();
+    dialogo.scrollTop = 0;
+  });
 }
 
 // ---------- Guía rápida y menú de la izquierda ----------

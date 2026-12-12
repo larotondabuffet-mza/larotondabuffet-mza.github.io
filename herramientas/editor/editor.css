@@ -801,3 +801,54 @@ span.encuadre.achicada > img.relleno { display: block; }
   #versiones .solo-grande { display: none; }
   #versiones { flex: 0 0 auto; min-width: 48px; padding-left: 12px; padding-right: 12px; font-size: 20px; }
 }
+
+/* ---------- Ordenar con fotos (como se ve en el celular del cliente) ---------- */
+.dialogo.dialogo-orden { width: min(440px, 96vw); padding: 18px; }
+.dialogo.dialogo-orden form { display: none; }
+.orden-grilla {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin: 12px 0;
+  padding: 12px;
+  border-radius: 16px;
+  background: var(--fondo);
+}
+.orden-prod {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border-radius: 14px;
+  background: var(--tarjeta);
+  box-shadow: 0 1px 3px rgba(43, 20, 8, .12);
+  cursor: grab;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+.orden-prod.grande, .orden-prod.solo { grid-column: 1 / -1; }
+.orden-prod.solo { flex-direction: row; }
+.orden-foto { position: relative; display: grid; place-items: center; aspect-ratio: 1 / 1; overflow: hidden; background: #F5E6D3; }
+.orden-prod.grande .orden-foto { aspect-ratio: 16 / 9; }
+.orden-prod.solo .orden-foto { flex: none; width: 44%; }
+.orden-foto > img { width: 100%; height: 100%; object-fit: cover; }
+.orden-foto img { pointer-events: none; -webkit-user-drag: none; }
+.orden-emoji { font-size: 36px; }
+.orden-texto { display: flex; flex-direction: column; gap: 2px; padding: 8px 10px 10px; min-width: 0; }
+.orden-texto b { font-size: 14px; line-height: 1.25; }
+.orden-texto small { color: var(--marron); font-weight: 800; }
+.orden-prod.solo .orden-texto { justify-content: center; }
+/* El lugar donde va a quedar la foto que se está arrastrando */
+.orden-prod.hueco { opacity: .35; outline: 3px dashed var(--marron); outline-offset: -3px; }
+.orden-prod.flotante {
+  position: fixed;
+  z-index: 1000;
+  margin: 0;
+  pointer-events: none;
+  cursor: grabbing;
+  transform: rotate(2deg) scale(1.03);
+  box-shadow: 0 14px 30px rgba(43, 20, 8, .35);
+}
+/* Los botones quedan siempre a la vista, abajo de la ventana. */
+.orden-botones { position: sticky; bottom: -18px; display: flex; justify-content: flex-end; gap: 10px; margin: 0 -18px -18px; padding: 12px 18px 18px; background: var(--tarjeta); box-shadow: 0 -6px 12px rgba(43, 20, 8, .06); }
