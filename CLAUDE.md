@@ -31,3 +31,4 @@ Cuando el dueño diga "volvé atrás" / "no me gusta, volvé a la de antes":
 | Versión | Publicada hasta | Commit | Qué tenía |
 |---|---|---|---|
 | 1 | 11/12/2026 | `eafbdbe4db2a7d0d5fe1a782eed8a2d02c012679` | Carta antes de las 9 mejoras de diseño del 11/12 (la que le gustaba al dueño). |
+| 2 | 12/12/2026 | `84a9d1b123c2fe88cea3a7aba46a8e18321120b7` | Carta con las 9 mejoras de diseño, antes de sumar "Ordenar fotos" al editor (con lo cargado desde el celular hasta el 12/12 18:44). |
