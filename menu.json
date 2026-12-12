@@ -99,9 +99,9 @@
               "precio": 3200
             }
           ],
-          "foto": "fotos/cafe-con-leche-2.webp",
+          "foto": "fotos/cafe-con-leche.jpg",
           "foto_ajuste": {
-            "zoom": 0.9,
+            "zoom": 0.87,
             "x": 50,
             "y": 50,
             "proporcion": 1.5009
@@ -119,7 +119,8 @@
             "x": 50,
             "y": 50,
             "proporcion": 1.7738
-          }
+          },
+          "disponible": false
         },
         {
           "nombre": "Submarino",
@@ -150,6 +151,17 @@
           "descripcion": "Cafe de grano recien molido, preparado en maquina.",
           "precio": 2500,
           "foto": "fotos/cafe-solo-grande.jpg",
+          "foto_ajuste": {
+            "zoom": 0.87,
+            "x": 50,
+            "y": 50,
+            "proporcion": 1.5009
+          }
+        },
+        {
+          "nombre": "Manchado Solo - Grande",
+          "descripcion": "Taza de Leche Evaporada Caliente, con espuma y gotas de Cafe en grano recien molido, preparado en maquina.",
+          "foto": "fotos/manchado-solo-grande.jpg",
           "foto_ajuste": {
             "zoom": 0.87,
             "x": 50,
