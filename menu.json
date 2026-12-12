@@ -187,13 +187,19 @@
           "nombre": "Alfajor de Maicena",
           "descripcion": "Casero, con dulce de leche y coco rallado.",
           "precio": 1000,
-          "foto": "fotos/alfajor-de-maicenaa.webp",
+          "foto": "fotos/alfajor-de-maicena.jpg",
           "foto_ajuste": {
-            "zoom": 0.77,
+            "zoom": 0.93,
             "x": 50,
             "y": 50,
             "proporcion": 1.5009
           }
+        },
+        {
+          "nombre": "Tortita Raspada",
+          "descripcion": "Torta Raspada con manteca recien horneada.",
+          "precio": 400,
+          "foto": "fotos/tortita-raspada-2.jpg"
         }
       ]
     },
@@ -265,6 +271,12 @@
             "y": 50,
             "proporcion": 1.7778
           }
+        },
+        {
+          "nombre": "Pizza Muzzarella",
+          "descripcion": "Masa, 250gr de Queso y Salsa",
+          "precio": 9000,
+          "foto": "fotos/pizza-muzzarella.jpg"
         }
       ]
     },
