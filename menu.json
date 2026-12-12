@@ -31,7 +31,7 @@
     ],
     "tamano_titulos": "muy-grande"
   },
-  "actualizado": "2026-12-10",
+  "actualizado": "2026-12-12",
   "ofertas": [
     {
       "titulo": "Lomo 15 CM - Completo",
@@ -143,6 +143,18 @@
             "x": 50,
             "y": 50,
             "proporcion": 0.6663
+          }
+        },
+        {
+          "nombre": "Cafe Solo - Grande",
+          "descripcion": "Cafe de grano recien molido, preparado en maquina.",
+          "precio": 2500,
+          "foto": "fotos/cafe-solo-grande.jpg",
+          "foto_ajuste": {
+            "zoom": 0.87,
+            "x": 50,
+            "y": 50,
+            "proporcion": 1.5009
           }
         }
       ]
