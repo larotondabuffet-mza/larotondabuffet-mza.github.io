@@ -64,20 +64,10 @@
       "etiqueta": "2x1"
     },
     {
-      "titulo": "Happy hour",
-      "descripcion": "2 pintas de cerveza rubia al precio de 1.",
-      "precio": 4500,
-      "precio_anterior": 9000,
-      "foto": "fotos/prueba-oferta-cerveza.webp",
-      "etiqueta": "2x1",
-      "dias": [
-        "jue",
-        "vie",
-        "sab"
-      ],
-      "desde": "19:00",
-      "hasta": "22:00",
-      "activa": false
+      "titulo": "Empanadas de Jamon y Queso",
+      "descripcion": "Empanadas de Jamon y Queso",
+      "precio": 10500,
+      "foto": "fotos/empanadas-de-jamon-y-queso.jpg"
     }
   ],
   "categorias": [
