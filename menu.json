@@ -159,57 +159,6 @@
       ]
     },
     {
-      "id": "para-acompanar",
-      "nombre": "Para acompañar",
-      "emoji": "🥐",
-      "productos": [
-        {
-          "nombre": "Medialunas x3",
-          "descripcion": "De manteca, recién horneadas.",
-          "precio": 2400,
-          "precio_anterior": 3000,
-          "foto": "fotos/medialunas-x3.jpg",
-          "foto_ajuste": {
-            "zoom": 0.74,
-            "x": 50,
-            "y": 50,
-            "proporcion": 1.7778
-          },
-          "etiqueta": "Promo"
-        },
-        {
-          "nombre": "Tostado de jamón y queso",
-          "descripcion": "En pan de miga, bien dorado. Viene con una medialuna de regalo.",
-          "precio": 5200,
-          "foto": "fotos/tostado-de-jamon-y-queso.webp",
-          "foto_ajuste": {
-            "zoom": 0.69,
-            "x": 50,
-            "y": 50,
-            "proporcion": 1.7778
-          }
-        },
-        {
-          "nombre": "Alfajor de Maicena",
-          "descripcion": "Casero, con dulce de leche y coco rallado.",
-          "precio": 1000,
-          "foto": "fotos/alfajor-de-maicena.jpg",
-          "foto_ajuste": {
-            "zoom": 0.93,
-            "x": 50,
-            "y": 50,
-            "proporcion": 1.5009
-          }
-        },
-        {
-          "nombre": "Tortita Raspada",
-          "descripcion": "Torta Raspada con manteca recien horneada.",
-          "precio": 400,
-          "foto": "fotos/tortita-raspada-2.jpg"
-        }
-      ]
-    },
-    {
       "id": "comidas",
       "nombre": "Comidas",
       "emoji": "🍔",
@@ -270,9 +219,9 @@
           "nombre": "Choripan con Chimichurri",
           "descripcion": "Chorizo Especial de cerdo, con salteado de verduras y chimichurri, con pan francés",
           "precio": 7900,
-          "foto": "fotos/tostadas-con-palta-y-huevo.webp",
+          "foto": "fotos/choripan-con-chimichurri.jpg",
           "foto_ajuste": {
-            "zoom": 0.61,
+            "zoom": 0.647,
             "x": 50,
             "y": 50,
             "proporcion": 1.7778
@@ -294,6 +243,68 @@
             "y": 50,
             "proporcion": 1.5009
           }
+        },
+        {
+          "nombre": "Lomo 30Cm Completo - Pan Arabe",
+          "descripcion": "Lomo Veteado 250gr, Lechuga, Tomate, Queso, jamon, huevo y pan Arabe.",
+          "foto": "fotos/lomo-30cm-completo-pan-arabe.jpg",
+          "foto_ajuste": {
+            "zoom": 0.71,
+            "x": 50,
+            "y": 50,
+            "proporcion": 1.5009
+          }
+        }
+      ]
+    },
+    {
+      "id": "para-acompanar",
+      "nombre": "Para acompañar",
+      "emoji": "🥐",
+      "productos": [
+        {
+          "nombre": "Medialunas x3",
+          "descripcion": "De manteca, recién horneadas.",
+          "precio": 2400,
+          "precio_anterior": 3000,
+          "foto": "fotos/medialunas-x3.jpg",
+          "foto_ajuste": {
+            "zoom": 0.74,
+            "x": 50,
+            "y": 50,
+            "proporcion": 1.7778
+          },
+          "etiqueta": "Promo"
+        },
+        {
+          "nombre": "Tostado de jamón y queso",
+          "descripcion": "En pan de miga, bien dorado. Viene con una medialuna de regalo.",
+          "precio": 5200,
+          "foto": "fotos/tostado-de-jamon-y-queso.webp",
+          "foto_ajuste": {
+            "zoom": 0.69,
+            "x": 50,
+            "y": 50,
+            "proporcion": 1.7778
+          }
+        },
+        {
+          "nombre": "Alfajor de Maicena",
+          "descripcion": "Casero, con dulce de leche y coco rallado.",
+          "precio": 1000,
+          "foto": "fotos/alfajor-de-maicena.jpg",
+          "foto_ajuste": {
+            "zoom": 0.93,
+            "x": 50,
+            "y": 50,
+            "proporcion": 1.5009
+          }
+        },
+        {
+          "nombre": "Tortita Raspada",
+          "descripcion": "Torta Raspada con manteca recien horneada.",
+          "precio": 400,
+          "foto": "fotos/tortita-raspada-2.jpg"
         }
       ]
     },
