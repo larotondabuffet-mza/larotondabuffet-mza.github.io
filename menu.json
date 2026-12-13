@@ -305,6 +305,17 @@
           "descripcion": "Torta Raspada con manteca recien horneada.",
           "precio": 400,
           "foto": "fotos/tortita-raspada-2.jpg"
+        },
+        {
+          "nombre": "Omelet",
+          "descripcion": "3 huevos en Omelet con jamon, queso y ensalada.",
+          "foto": "fotos/omelet.jpg",
+          "foto_ajuste": {
+            "zoom": 0.68,
+            "x": 50,
+            "y": 50,
+            "proporcion": 1.5009
+          }
         }
       ]
     },
