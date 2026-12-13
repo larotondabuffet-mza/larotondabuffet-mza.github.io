@@ -254,6 +254,17 @@
             "y": 50,
             "proporcion": 1.5009
           }
+        },
+        {
+          "nombre": "Costeleta de Carne + Guarnicion",
+          "descripcion": "Costeleta de Carne 300gr con hueso cocinada a la Plancha, mas ensalada.",
+          "foto": "fotos/costeleta-de-carne-guarnicion.jpg",
+          "foto_ajuste": {
+            "zoom": 0.666,
+            "x": 50,
+            "y": 50,
+            "proporcion": 1.5009
+          }
         }
       ]
     },
