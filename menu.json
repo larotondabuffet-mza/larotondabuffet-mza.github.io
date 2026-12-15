@@ -184,24 +184,24 @@
               "precio": 12500
             }
           ],
-          "foto": "fotos/milanesa-con-papas-fritas.webp",
+          "foto": "fotos/milanesa-a-caballo-con-ensalada.jpg",
           "foto_ajuste": {
-            "zoom": 0.65,
-            "x": 55.4,
-            "y": 51.6,
-            "proporcion": 1.7778
+            "zoom": 0.621,
+            "x": 50,
+            "y": 50,
+            "proporcion": 1.7738
           }
         },
         {
           "nombre": "Pizza Especial con Morrón",
           "descripcion": "Pizza Especial con 200gr de Queso, Jamón, morrón y aceitunas",
           "precio": 8900,
-          "foto": "fotos/ensalada-cesar-2.webp",
+          "foto": "fotos/pizza-especial-con-morron.jpg",
           "foto_ajuste": {
-            "zoom": 0.711,
+            "zoom": 1,
             "x": 50,
-            "y": 50,
-            "proporcion": 1.7738
+            "y": 71.2,
+            "proporcion": 0.75
           },
           "etiqueta": "Liviano"
         },
@@ -389,7 +389,9 @@
           }
         },
         {
-          "nombre": "Quilmes"
+          "nombre": "Quilmes 1LT",
+          "precio": 4500,
+          "foto": "fotos/quilmes-1lt.jpg"
         }
       ]
     }
