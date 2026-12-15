@@ -31,7 +31,7 @@
     ],
     "tamano_titulos": "muy-grande"
   },
-  "actualizado": "2026-12-12",
+  "actualizado": "2026-12-14",
   "ofertas": [
     {
       "titulo": "Lomo 15 CM - Completo",
@@ -221,7 +221,13 @@
           "nombre": "Pizza Muzzarella",
           "descripcion": "Masa, 250gr de Queso y Salsa",
           "precio": 9000,
-          "foto": "fotos/pizza-muzzarella.jpg"
+          "foto": "fotos/pizza-muzzarella-2.jpg",
+          "foto_ajuste": {
+            "zoom": 1.03,
+            "x": 32.7,
+            "y": 72.8,
+            "proporcion": 0.75
+          }
         },
         {
           "nombre": "Milanesa Napolitana - Al Plato",
@@ -370,6 +376,20 @@
           "descripcion": "Villavicencio, Eco",
           "precio": 1800,
           "foto": "fotos/agua-mineral-500-ml.webp"
+        },
+        {
+          "nombre": "Levite 1.5LT (Sabor según stock)",
+          "precio": 3500,
+          "foto": "fotos/levite-1-5lt-sabor-segun-stock.jpg",
+          "foto_ajuste": {
+            "zoom": 1.05,
+            "x": 50.8,
+            "y": 0,
+            "proporcion": 1.5009
+          }
+        },
+        {
+          "nombre": "Quilmes"
         }
       ]
     }
@@ -379,12 +399,12 @@
       "nombre": "Pancho",
       "descripcion": "Completo",
       "precio": 3500,
-      "foto": "fotos/asasas.webp",
+      "foto": "fotos/pancho.jpg",
       "foto_ajuste": {
-        "zoom": 0.735,
+        "zoom": 0.564,
         "x": 50,
         "y": 50,
-        "proporcion": 1.7582
+        "proporcion": 1.7738
       }
     }
   ]
