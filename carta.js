@@ -102,14 +102,18 @@
   }, true);
 
   // Foto acomodada: la cuenta del tamaño y la posición la hace estilos.css (.encuadre).
-  // La foto siempre llena todo el recuadro (zoom mínimo 1): nunca quedan bordes vacíos ni borrosos.
-  // Si en el editor se había alejado de más (zoom < 1, carta vieja), se muestra llenando, en la misma posición.
-  function fotoAjustada(src, aj, atributos) {
+  // Si la foto quedó más chica que el recuadro, atrás va la misma foto borrosa de relleno.
+  // En la foto grande del detalle (detalle = true) nunca hay relleno borroso: la foto llena su recuadro
+  // (zoom mínimo 1) y el recuadro toma la forma de la foto (ver proporcionDetalle), así se ve entera.
+  function fotoAjustada(src, aj, atributos, detalle) {
     var clase = fotosListas[src] ? "suave lista" : "suave";
     var img = '<img class="' + clase + '" src="' + esc(src) + '" ' + atributos + ' onerror="this.style.display=\'none\'">';
     if (!aj) return img;
-    var estilo = "--r:" + aj.proporcion + ";--z:" + Math.max(1, aj.zoom) + ";--x:" + aj.x / 100 + ";--y:" + aj.y / 100;
-    return '<span class="encuadre" style="' + estilo + '">' + img + "</span>";
+    var zoom = detalle ? Math.max(1, aj.zoom) : aj.zoom;
+    var estilo = "--r:" + aj.proporcion + ";--z:" + zoom + ";--x:" + aj.x / 100 + ";--y:" + aj.y / 100;
+    return '<span class="encuadre" style="' + estilo + '">' +
+      (zoom < 1 ? '<img class="relleno ' + clase + '" src="' + esc(src) + '" alt="" aria-hidden="true" onerror="this.style.display=\'none\'">' : "") +
+      img + "</span>";
   }
 
   // 15000 -> "15.000"
@@ -739,12 +743,20 @@
   }
 
   // Foto con el emoji de la categoría debajo: si la foto no carga, queda el emoji.
-  function fotoHTML(it, ancho, alto, diferida, alt) {
+  function fotoHTML(it, ancho, alto, diferida, alt, detalle) {
     return '<span class="sin-foto" aria-hidden="true">' + esc(it.emoji) + "</span>" +
       (it.foto
         ? fotoAjustada(it.foto, it.ajuste, 'alt="' + esc(alt || "") + '" width="' + ancho + '" height="' + alto + '"' +
-          (diferida ? ' loading="lazy"' : "") + ' decoding="async"')
+          (diferida ? ' loading="lazy"' : "") + ' decoding="async"', detalle)
         : "");
+  }
+
+  // Forma del recuadro de la foto grande del detalle: la de la foto (si se acomodó en el editor),
+  // entre cuadrado (1) y 2:1. Una foto apaisada (16:9) se ve entera, sin cortes ni bordes borrosos;
+  // una parada queda cuadrada llenando el recuadro. Sin acomodar: 4:3, como siempre.
+  function proporcionDetalle(f) {
+    var r = f && f.foto && f.ajuste ? f.ajuste.proporcion : 4 / 3;
+    return Math.round(Math.min(2, Math.max(1, r)) * 10000) / 10000;
   }
 
   // Foto de una opción (ej.: "Completa"): la suya si tiene, si no la del producto.
@@ -1180,9 +1192,10 @@
     contar("vio/" + it.nombre);
     seleccion = { id: id, variante: 0, cantidad: 1 };
     var conFotos = opcionesConFoto(it);
+    var fotoGrande = it.foto || !it.variantes.length ? it : fotoDeOpcion(it, it.variantes[0].nombre);
     var html =
       '<button class="hoja-cerrar" type="button" data-cerrar="1" aria-label="Cerrar">' + ICONO.cerrar + "</button>" +
-      '<div class="hoja-foto">' + fotoHTML(it.foto || !it.variantes.length ? it : fotoDeOpcion(it, it.variantes[0].nombre), 800, 600, false, it.nombre) + sellos(it) + "</div>" +
+      '<div class="hoja-foto" style="--hr:' + proporcionDetalle(fotoGrande) + '">' + fotoHTML(fotoGrande, 800, 600, false, it.nombre, true) + sellos(it) + "</div>" +
       '<div class="hoja-cuerpo">' +
         (it.validez ? '<p class="hoja-validez' + (it.vigente ? "" : " mas-tarde") + '">' + ICONO.reloj + esc(it.validez) + "</p>" : "") +
         '<h2 id="hoja-titulo">' + esc(it.nombre) + "</h2>" +
@@ -1232,7 +1245,9 @@
     cadaUno(caja.querySelectorAll(".sin-foto, .encuadre, .hoja-foto > img"), function (n) {
       if (n.parentNode) n.parentNode.removeChild(n);
     });
-    caja.insertAdjacentHTML("afterbegin", fotoHTML(fotoDeOpcion(it, it.variantes[seleccion.variante].nombre), 800, 600, false, it.nombre));
+    var f = fotoDeOpcion(it, it.variantes[seleccion.variante].nombre);
+    caja.style.setProperty("--hr", proporcionDetalle(f));
+    caja.insertAdjacentHTML("afterbegin", fotoHTML(f, 800, 600, false, it.nombre, true));
   }
 
   function actualizarBotonAgregar() {
