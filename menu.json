@@ -31,7 +31,7 @@
     ],
     "tamano_titulos": "muy-grande"
   },
-  "actualizado": "2026-12-14",
+  "actualizado": "2026-12-16",
   "ofertas": [
     {
       "titulo": "Lomo 15 CM - Completo",
@@ -232,13 +232,7 @@
         {
           "nombre": "Milanesa Napolitana - Al Plato",
           "precio": 11500,
-          "foto": "fotos/milanesa-napolitana-al-plato.jpg",
-          "foto_ajuste": {
-            "zoom": 0.67,
-            "x": 50,
-            "y": 50,
-            "proporcion": 1.5009
-          }
+          "foto": "fotos/milanesa-napolitana-al-plato-2.jpg"
         },
         {
           "nombre": "Lomo 30Cm Completo - Pan Arabe",
