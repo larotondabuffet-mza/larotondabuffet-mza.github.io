@@ -286,6 +286,8 @@ function botonEditar(abierto, alternar) {
 // (ej.: "foto_ajuste": { "zoom": 1.3, "x": 40, "y": 55, "proporcion": 1.5 }).
 // zoom 1 = la foto llena justo el recuadro; x / y = posición de 0 a 100 (50 = centrada);
 // proporcion = ancho / alto de la foto. La carta hace la misma cuenta (estilos.css, .encuadre).
+// El zoom nunca baja de 1: la foto siempre llena el recuadro, sin bordes vacíos ni borrosos
+// (en la carta se veían feos). Si una carta vieja tiene zoom < 1, se muestra como 1.
 
 const ZOOM_MAXIMO = 4;
 
@@ -312,26 +314,18 @@ function ajusteValido(a) {
 // Pone (o actualiza) en un "span.encuadre" los números que usa el CSS.
 function aplicarAjuste(caja, a) {
   caja.style.setProperty("--r", a.proporcion);
-  caja.style.setProperty("--z", a.zoom);
+  caja.style.setProperty("--z", Math.max(1, a.zoom));
   caja.style.setProperty("--x", a.x / 100);
   caja.style.setProperty("--y", a.y / 100);
-  caja.classList.toggle("achicada", a.zoom < 1);
 }
 
 // La foto como se va a ver en la carta (con su zoom y posición, si tiene).
 function imagenEncuadrada(src, ajuste) {
   const a = ajusteValido(ajuste);
   if (!a) return el("img", { src: urlFoto(src), alt: "" });
-  const caja = el("span", { class: "encuadre" },
-    el("img", { class: "relleno", src: urlFoto(src), alt: "" }),
-    el("img", { src: urlFoto(src), alt: "" }));
+  const caja = el("span", { class: "encuadre" }, el("img", { src: urlFoto(src), alt: "" }));
   aplicarAjuste(caja, a);
   return caja;
-}
-
-// Zoom con el que la foto entra entera en un recuadro de esa proporción.
-function zoomFotoEntera(proporcionFoto, proporcionMarco) {
-  return Math.min(proporcionMarco / proporcionFoto, proporcionFoto / proporcionMarco);
 }
 
 function abrirEncuadre(obj, clave, formas) {
@@ -345,9 +339,7 @@ function abrirEncuadre(obj, clave, formas) {
 
   const cajas = [];
   const marco = (forma, grande) => {
-    const caja = el("span", { class: "encuadre" },
-      el("img", { class: "relleno", src: urlFoto(src), alt: "" }),
-      el("img", { src: urlFoto(src), alt: "" }));
+    const caja = el("span", { class: "encuadre" }, el("img", { src: urlFoto(src), alt: "" }));
     cajas.push(caja);
     return el("div", {
       class: "marco" + (grande ? " marco-principal" : "") + (forma.redondo ? " redondo" : ""),
@@ -364,17 +356,15 @@ function abrirEncuadre(obj, clave, formas) {
   principalMarco.tabIndex = 0;
   principalMarco.title = "Arrastrá para mover · ruedita para acercar o alejar";
 
-  const zoomMinimo = () => Math.min(0.5, zoomFotoEntera(a.proporcion, principal.proporcion) * 0.8);
-  const barra = el("input", { type: "range", class: "zoom-barra", min: 0.5, max: ZOOM_MAXIMO, step: 0.01, value: a.zoom, "aria-label": "Zoom" });
+  const barra = el("input", { type: "range", class: "zoom-barra", min: 1, max: ZOOM_MAXIMO, step: 0.01, value: Math.max(1, a.zoom), "aria-label": "Zoom" });
   const listo = el("button", { type: "button", class: "btn principal", disabled: true }, "Listo");
 
   const limitar = (v, min, max) => Math.min(max, Math.max(min, v));
   function refrescar() {
-    a.zoom = limitar(a.zoom, zoomMinimo(), ZOOM_MAXIMO);
+    a.zoom = limitar(a.zoom, 1, ZOOM_MAXIMO);
     a.x = limitar(a.x, 0, 100);
     a.y = limitar(a.y, 0, 100);
     for (const c of cajas) aplicarAjuste(c, a);
-    barra.min = zoomMinimo();
     barra.value = a.zoom;
   }
 
@@ -423,7 +413,7 @@ function abrirEncuadre(obj, clave, formas) {
   barra.addEventListener("input", () => zoom(Number(barra.value)));
 
   // La proporción real de la foto se sabe recién cuando termina de cargar.
-  const imgPrincipal = principalMarco.querySelector("img:not(.relleno)");
+  const imgPrincipal = principalMarco.querySelector("img");
   const alCargar = () => {
     if (!imgPrincipal.naturalWidth) return;
     a.proporcion = Math.round((imgPrincipal.naturalWidth / imgPrincipal.naturalHeight) * 10000) / 10000;
@@ -438,15 +428,14 @@ function abrirEncuadre(obj, clave, formas) {
   const otras = lista.slice(1);
   const dialogo = el("dialog", { class: "dialogo dialogo-encuadre" },
     el("h2", {}, "Acomodar foto"),
-    el("p", { class: "ayuda" }, "Arrastrá la foto (con el dedo o el mouse) para moverla. Con la barra o los botones − y + la acercás o alejás. Si la alejás de más, el borde se rellena con la misma foto borrosa."),
+    el("p", { class: "ayuda" }, "Arrastrá la foto (con el dedo o el mouse) para elegir qué parte se ve. Con la barra o los botones − y + la acercás o alejás. La foto siempre llena todo el recuadro: así se ve prolija en la carta."),
     figura(principal, principalMarco, true),
     el("div", { class: "zoom" },
       el("button", { type: "button", class: "icono", title: "Alejar", onclick: () => zoom(a.zoom / 1.15) }, "−"),
       barra,
       el("button", { type: "button", class: "icono", title: "Acercar", onclick: () => zoom(a.zoom * 1.15) }, "+")),
     el("div", { class: "zoom-atajos" },
-      el("button", { type: "button", class: "btn secundario chico", onclick: () => { a.zoom = zoomFotoEntera(a.proporcion, principal.proporcion); a.x = 50; a.y = 50; refrescar(); } }, "Ver la foto entera"),
-      el("button", { type: "button", class: "btn secundario chico", onclick: () => { a.zoom = 1; a.x = 50; a.y = 50; refrescar(); } }, "Centrar y llenar")),
+      el("button", { type: "button", class: "btn secundario chico", onclick: () => { a.zoom = 1; a.x = 50; a.y = 50; refrescar(); } }, "Centrar y quitar zoom")),
     otras.length
       ? el("div", { class: "otras-formas" },
           el("span", { class: "rotulo" }, "Así se ve en otros lugares de la carta:"),

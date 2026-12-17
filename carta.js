@@ -102,15 +102,14 @@
   }, true);
 
   // Foto acomodada: la cuenta del tamaño y la posición la hace estilos.css (.encuadre).
-  // Si la foto quedó más chica que el recuadro, atrás va la misma foto borrosa de relleno.
+  // La foto siempre llena todo el recuadro (zoom mínimo 1): nunca quedan bordes vacíos ni borrosos.
+  // Si en el editor se había alejado de más (zoom < 1, carta vieja), se muestra llenando, en la misma posición.
   function fotoAjustada(src, aj, atributos) {
     var clase = fotosListas[src] ? "suave lista" : "suave";
     var img = '<img class="' + clase + '" src="' + esc(src) + '" ' + atributos + ' onerror="this.style.display=\'none\'">';
     if (!aj) return img;
-    var estilo = "--r:" + aj.proporcion + ";--z:" + aj.zoom + ";--x:" + aj.x / 100 + ";--y:" + aj.y / 100;
-    return '<span class="encuadre" style="' + estilo + '">' +
-      (aj.zoom < 1 ? '<img class="relleno ' + clase + '" src="' + esc(src) + '" alt="" aria-hidden="true" onerror="this.style.display=\'none\'">' : "") +
-      img + "</span>";
+    var estilo = "--r:" + aj.proporcion + ";--z:" + Math.max(1, aj.zoom) + ";--x:" + aj.x / 100 + ";--y:" + aj.y / 100;
+    return '<span class="encuadre" style="' + estilo + '">' + img + "</span>";
   }
 
   // 15000 -> "15.000"

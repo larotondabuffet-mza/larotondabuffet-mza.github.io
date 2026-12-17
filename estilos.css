@@ -463,7 +463,6 @@ span.encuadre > img {
   object-fit: cover;
   object-position: calc(var(--x) * 100%) calc(var(--y) * 100%);
 }
-span.encuadre > .relleno { display: none; }
 @supports (width: 1cqw) {
   .encuadre { container-type: size; }
   span.encuadre > img {
@@ -473,17 +472,6 @@ span.encuadre > .relleno { display: none; }
     left: calc((100cqw - var(--ancho)) * var(--x));
     top: calc((100cqh - var(--ancho) / var(--r)) * var(--y));
     object-fit: fill;
-  }
-  /* Si la foto quedó más chica que el recuadro, el resto se rellena con la misma foto borrosa. */
-  span.encuadre > .relleno {
-    display: block;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    filter: blur(14px) brightness(0.95);
-    transform: scale(1.2);
   }
 }
 
