@@ -105,15 +105,46 @@
   // Si la foto quedó más chica que el recuadro, atrás va la misma foto borrosa de relleno.
   // En la foto grande del detalle (detalle = true) nunca hay relleno borroso: la foto llena su recuadro
   // (zoom mínimo 1) y el recuadro toma la forma de la foto (ver proporcionDetalle), así se ve entera.
-  function fotoAjustada(src, aj, atributos, detalle) {
+  // diferida = true: la foto se baja recién cuando el cliente se está por acercar (ver "Fotos de a poco").
+  function fotoAjustada(src, aj, atributos, detalle, diferida) {
     var clase = fotosListas[src] ? "suave lista" : "suave";
-    var img = '<img class="' + clase + '" src="' + esc(src) + '" ' + atributos + ' onerror="this.style.display=\'none\'">';
+    var origen = (diferida && !fotosListas[src] ? 'data-src="' : 'src="') + esc(src) + '" ';
+    var img = '<img class="' + clase + '" ' + origen + atributos + ' onerror="this.style.display=\'none\'">';
     if (!aj) return img;
     var zoom = detalle ? Math.max(1, aj.zoom) : aj.zoom;
     var estilo = "--r:" + aj.proporcion + ";--z:" + zoom + ";--x:" + aj.x / 100 + ";--y:" + aj.y / 100;
     return '<span class="encuadre" style="' + estilo + '">' +
-      (zoom < 1 ? '<img class="relleno ' + clase + '" src="' + esc(src) + '" alt="" aria-hidden="true" onerror="this.style.display=\'none\'">' : "") +
+      (zoom < 1 ? '<img class="relleno ' + clase + '" ' + origen + 'alt="" aria-hidden="true" onerror="this.style.display=\'none\'">' : "") +
       img + "</span>";
+  }
+
+  // ---------- Fotos de a poco ----------
+  // Si se piden todas juntas, con mala señal compiten entre sí y la primera foto tarda muchísimo.
+  // Se baja lo que está a la vista y una pantalla más; el resto, a medida que el cliente baja.
+  var vigiaFotos = null;
+
+  function bajarFotos(tarjeta) {
+    if (!tarjeta) return;
+    cadaUno(tarjeta.querySelectorAll("img[data-src]"), function (img) {
+      img.setAttribute("src", img.getAttribute("data-src"));
+      img.removeAttribute("data-src");
+    });
+  }
+
+  function vigilarFotos() {
+    if (vigiaFotos) vigiaFotos.disconnect();
+    var tarjetas = carta.querySelectorAll(".prod, .oferta");
+    if (!("IntersectionObserver" in window)) { cadaUno(tarjetas, bajarFotos); return; }
+    vigiaFotos = new IntersectionObserver(function (entradas) {
+      entradas.forEach(function (en) {
+        if (!en.isIntersecting) return;
+        vigiaFotos.unobserve(en.target);
+        bajarFotos(en.target);
+        // En la fila de ofertas, también la que sigue: así ya está lista cuando la deslizan.
+        if (en.target.classList.contains("oferta")) bajarFotos(en.target.nextElementSibling);
+      });
+    }, { rootMargin: "100% 0px" });
+    cadaUno(tarjetas, function (t) { vigiaFotos.observe(t); });
   }
 
   // 15000 -> "15.000"
@@ -747,7 +778,7 @@
     return '<span class="sin-foto" aria-hidden="true">' + esc(it.emoji) + "</span>" +
       (it.foto
         ? fotoAjustada(it.foto, it.ajuste, 'alt="' + esc(alt || "") + '" width="' + ancho + '" height="' + alto + '"' +
-          (diferida ? ' loading="lazy"' : "") + ' decoding="async"', detalle)
+          ' decoding="async"', detalle, diferida)
         : "");
   }
 
@@ -861,6 +892,7 @@
     html += '<p class="sin-resultados" id="sin-resultados" hidden></p>';
     carta.innerHTML = html;
     if (campoBuscar.value) filtrar(campoBuscar.value);
+    vigilarFotos();
     activarSeguimiento();
   }
 
