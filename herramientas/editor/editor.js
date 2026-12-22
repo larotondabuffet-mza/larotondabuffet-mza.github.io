@@ -1671,6 +1671,121 @@ function revisar(d) {
   return { errores, sinPrecio };
 }
 
+// ---------- Precios que parecen un error (un cero de más o de menos, uno de prueba que quedó) ----------
+// No frena nada: antes de guardar pregunta una sola vez por cada precio raro.
+
+const PRECIOS_OK = "editor-carta-precios-ok";
+let cartaGuardada = null; // la última carta guardada, para comparar los precios
+
+function preciosAceptados() {
+  try { return JSON.parse(localStorage.getItem(PRECIOS_OK)) || []; } catch { return []; }
+}
+
+function preciosRaros(d, antes) {
+  const dudas = [];
+  const $$ = (n) => "$\u00a0" + pesos(n);
+  const clave = (t) => String(t || "").trim().toLowerCase();
+  const buscar = (lista, campo, nombre) => (lista || []).find((x) => x && clave(x[campo]) === clave(nombre));
+
+  // Devuelve por qué un precio parece raro ("" = está bien).
+  const motivo = (precio, anterior, otros = []) => {
+    if (precio == null) return "";
+    if (precio < 100) return `${$$(precio)} es demasiado bajo`;
+    if (anterior && precio <= anterior * 0.5) return `bajó de ${$$(anterior)} a ${$$(precio)}`;
+    if (anterior && precio >= anterior * 2) return `subió de ${$$(anterior)} a ${$$(precio)}`;
+    if (!anterior && otros.length >= 3) {
+      if (precio > Math.max(...otros) * 4) return `${$$(precio)} es mucho más caro que lo demás de su categoría`;
+      if (precio < Math.min(...otros) / 4) return `${$$(precio)} es mucho más barato que lo demás de su categoría`;
+    }
+    return "";
+  };
+  const motivoTachado = (precio, tachado) => {
+    if (precio == null || tachado == null) return "";
+    if (tachado <= precio) return `el precio de antes (${$$(tachado)}) no es más alto que el de ahora (${$$(precio)}), así que no sale como oferta`;
+    if (descuento(precio, tachado) >= 70) return `queda con ${descuento(precio, tachado)}% de descuento (de ${$$(tachado)} a ${$$(precio)})`;
+    return "";
+  };
+  const sumar = (nombre, porque, donde) => { if (porque) dudas.push({ texto: `${nombre}: ${porque}.`, ...donde }); };
+
+  d.ofertas.forEach((o, i) => {
+    if (o.activa === false) return;
+    const vieja = buscar(antes && antes.ofertas, "titulo", o.titulo);
+    sumar(`Oferta “${o.titulo}”`, motivo(o.precio, vieja && vieja.precio) || motivoTachado(o.precio, o.precio_anterior), { oferta: i });
+  });
+  (d.sugerencias || []).forEach((s, i) => {
+    if (s.disponible === false) return;
+    const vieja = buscar(antes && antes.sugerencias, "nombre", s.nombre);
+    sumar(`“${s.nombre}”`, motivo(s.precio, vieja && vieja.precio), { sugerencia: i });
+  });
+  const viejos = ((antes && antes.categorias) || []).flatMap((c) => c.productos || []);
+  d.categorias.forEach((c, ci) => {
+    if (c.disponible === false) return;
+    c.productos.forEach((p, pi) => {
+      if (p.disponible === false) return;
+      const donde = { ci, pi };
+      const viejo = buscar(viejos, "nombre", p.nombre);
+      const otros = c.productos.filter((x) => x !== p && x.precio != null).map((x) => x.precio);
+      const variantes = (p.variantes || []).filter((v) => v.precio != null);
+      if (!variantes.length) {
+        sumar(`“${p.nombre}”`, motivo(p.precio, viejo && viejo.precio, otros) || motivoTachado(p.precio, p.precio_anterior), donde);
+        return;
+      }
+      let avisado = false;
+      for (const v of variantes) {
+        const antesV = viejo && buscar(viejo.variantes, "nombre", v.nombre);
+        const porque = motivo(v.precio, antesV && antesV.precio);
+        if (porque) avisado = true;
+        sumar(`“${p.nombre}”, opción “${v.nombre}”`, porque, donde);
+      }
+      const barata = variantes.reduce((a, b) => (b.precio < a.precio ? b : a));
+      const cara = variantes.reduce((a, b) => (b.precio > a.precio ? b : a));
+      if (!avisado && barata.precio < cara.precio * 0.35) {
+        sumar(`“${p.nombre}”`, `“${barata.nombre}” está a ${$$(barata.precio)} y “${cara.nombre}” a ${$$(cara.precio)}`, donde);
+      }
+    });
+  });
+  const aceptados = preciosAceptados();
+  return dudas.filter((x) => !aceptados.includes(x.texto));
+}
+
+// Abre en el editor lo que hay que corregir.
+function irACorregir(x) {
+  const raw = x.oferta != null ? datos.ofertas[x.oferta] : x.sugerencia != null ? datos.sugerencias[x.sugerencia] : datos.categorias[x.ci].productos[x.pi];
+  const caja = x.oferta != null ? "#sec-ofertas" : x.sugerencia != null ? "#sec-sumas" : "#cat-" + x.ci;
+  $("#buscar").value = "";
+  abiertos.add(raw);
+  dibujar();
+  const tarjeta = document.querySelectorAll(caja + " article.producto")[x.oferta ?? x.sugerencia ?? x.pi];
+  if (tarjeta) tarjeta.scrollIntoView({ block: "start" });
+}
+
+// true = guardar igual ; false = va a corregirlos.
+function confirmarPrecios(dudas) {
+  return new Promise((ok) => {
+    const d = $("#dialogo");
+    let sigue = false;
+    const cerrar = () => {
+      ok(sigue);
+      if (!sigue) irACorregir(dudas[0]);
+    };
+    mostrarDialogo(dudas.length === 1 ? "¿Está bien este precio?" : "¿Están bien estos precios?",
+      el("ul", { class: "cambios-version" }, dudas.map((x) => el("li", {}, x.texto))),
+      el("p", { class: "ayuda" }, "Todavía no guardé nada. Si está bien, no te lo vuelvo a preguntar."),
+      el("div", { class: "botones-version" },
+        el("button", { type: "button", class: "btn principal", onclick: () => d.close() }, "Corregir"),
+        el("button", {
+          type: "button", class: "btn",
+          onclick: () => {
+            sigue = true;
+            try { localStorage.setItem(PRECIOS_OK, JSON.stringify([...preciosAceptados(), ...dudas.map((x) => x.texto)].slice(-200))); } catch { /* sin memoria del navegador */ }
+            d.close();
+          },
+        }, "Está bien, guardar")));
+    $("#dialogo-cerrar").hidden = true;
+    d.addEventListener("close", cerrar, { once: true });
+  });
+}
+
 // "07/12/2026 18:05"
 function fechaHora(t = new Date()) {
   const dos = (n) => String(n).padStart(2, "0");
@@ -1685,6 +1800,9 @@ async function guardar() {
     mostrarDialogo("Falta completar algo", el("ul", {}, errores.map((t) => el("li", {}, t))));
     return false;
   }
+  if ($("#dialogo").open) return false; // Ctrl + S con una pregunta a la vista
+  const dudas = preciosRaros(limpio, cartaGuardada);
+  if (dudas.length && !(await confirmarPrecios(dudas))) return false;
   guardando = true;
   guardarBorrador(); // si se corta en el medio, no se pierde
   const edicion = ediciones;
@@ -1692,6 +1810,7 @@ async function guardar() {
   // Lo que se haya cambiado mientras se guardaba sigue pendiente.
   const quedoGuardado = () => {
     baseBorrador = huellaCarta(limpio);
+    cartaGuardada = limpio;
     sinGuardar = ediciones !== edicion;
     if (sinGuardar) guardarBorrador();
     else borrarBorrador();
@@ -1773,7 +1892,8 @@ async function releerCarta() {
     const r = await fetch("/api/menu", { cache: "no-store" });
     if (!r.ok) return;
     cargarDatos(JSON.parse(await r.text()));
-    baseBorrador = huellaCarta(preparar());
+    cartaGuardada = preparar();
+    baseBorrador = huellaCarta(cartaGuardada);
     abiertos.clear();
     dibujar();
   } catch { /* queda lo que se ve; al volver a abrir el editor se lee de nuevo */ }
@@ -2056,7 +2176,8 @@ async function iniciar() {
     fallo("menu.json quedó mal escrito", "Alguien lo cambió a mano y le falta una coma, comilla o llave. Abrí “Carta y QR”: la ventana negra dice en qué línea está el error. Si no, en la carpeta hay una copia anterior llamada menu.anterior.json.");
     return;
   }
-  baseBorrador = huellaCarta(preparar());
+  cartaGuardada = preparar();
+  baseBorrador = huellaCarta(cartaGuardada);
   dibujar();
   await recuperarBorrador();
   actualizarEstado();
