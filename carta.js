@@ -184,10 +184,59 @@
     return t.toLowerCase();
   }
 
+  // Cómo lo busca la gente: si el nombre del producto (o de su categoría) tiene lo de la izquierda,
+  // también aparece al buscar lo de la derecha. Todo sin tildes y en minúscula.
+  var TAMBIEN_SE_BUSCA = [
+    [/mu[zs]+arell?a|mo[zs]+arell?a/, "muzzarella mozzarella muzarella mozarella musarela muza queso"],
+    [/quilmes|brahma|andes|heineken|stella|corona|imperial|patagonia|schneider|budweiser|amstel|cerveza/, "cerveza birra cervecita alcohol"],
+    [/coca|sprite|fanta|pepsi|7 ?up|seven|schweppes|paso de los toros|manaos|gaseosa/, "gaseosa coca bebida refresco"],
+    [/levite|saborizada|jugo|exprimido/, "jugo agua saborizada bebida"],
+    [/lomo|tostado|choripan|hamburguesa|sandwich|sanguche/, "sandwich sanguche sanguchito"],
+    [/hamburguesa/, "burger hamburgesa amburguesa"],
+    [/milanesa/, "milanga mila"],
+    [/pancho/, "hot dog salchicha"],
+    [/medialuna/, "factura croissant"],
+    [/omelet/, "omelette tortilla huevo"],
+    [/torta|cheesecake|brownie|helado|flan|postre/, "postre dulce"],
+    [/alfajor|tortita|medialuna/, "dulce merienda"],
+    [/licuado/, "batido smoothie"]
+  ];
+
+  function sinonimos(texto) {
+    return TAMBIEN_SE_BUSCA.filter(function (s) { return s[0].test(texto); })
+      .map(function (s) { return s[1]; }).join(" ");
+  }
+
+  // ¿"a" y "b" son la misma palabra con hasta "max" letras cambiadas, de más o de menos?
+  function seParecen(a, b, max) {
+    if (Math.abs(a.length - b.length) > max) return false;
+    var fila = [];
+    for (var j = 0; j <= b.length; j++) fila[j] = j;
+    for (var i = 1; i <= a.length; i++) {
+      var diagonal = fila[0];
+      fila[0] = i;
+      for (j = 1; j <= b.length; j++) {
+        var arriba = fila[j];
+        fila[j] = Math.min(arriba + 1, fila[j - 1] + 1, diagonal + (a.charAt(i - 1) === b.charAt(j - 1) ? 0 : 1));
+        diagonal = arriba;
+      }
+    }
+    return fila[b.length] <= max;
+  }
+
+  // Con errores de tipeo ("hamburgesa", "medialnas"): desde 5 letras, y con la primera bien escrita.
+  function coincideParecido(palabra, texto) {
+    if (texto.indexOf(palabra) !== -1) return true;
+    if (palabra.length < 5) return false;
+    return palabrasBusqueda(texto).some(function (t) {
+      return t.charAt(0) === palabra.charAt(0) && seParecen(palabra, t, palabra.length > 7 ? 2 : 1);
+    });
+  }
+
   // Todo el texto por el que se puede encontrar algo con el buscador.
   function textoBusqueda(it, nombreCategoria) {
     return normalizar([it.nombre, it.descripcion, it.etiqueta, nombreCategoria, it.sinTacc ? "sin tacc celiaco celiaca gluten" : ""]
-      .concat(it.variantes.map(function (v) { return v.nombre; }))
+      .concat(it.variantes.map(function (v) { return v.nombre; }), sinonimos(normalizar(it.nombre)))
       .join(" "));
   }
 
@@ -976,7 +1025,12 @@
     nav.className = "nav";
   }
 
+  // Primero busca lo escrito tal cual; si no hay nada, prueba con palabras parecidas (errores de tipeo).
   function filtrar(texto) {
+    if (filtrarCon(texto, false) === 0) filtrarCon(texto, true);
+  }
+
+  function filtrarCon(texto, parecidas) {
     var palabras = palabrasBusqueda(texto);
     var buscando = palabras.length > 0;
     var total = 0;
@@ -985,7 +1039,9 @@
       cadaUno(s.querySelectorAll(".prod, .oferta"), function (a) {
         var t = a.getAttribute("data-texto");
         // Sin data-texto = producto rebajado del carrusel: se busca en su categoría.
-        var ok = !buscando || (t !== null && palabras.every(function (p) { return t.indexOf(p) !== -1; }));
+        var ok = !buscando || (t !== null && palabras.every(function (p) {
+          return parecidas ? coincideParecido(p, t) : t.indexOf(p) !== -1;
+        }));
         a.hidden = !ok;
         if (ok) visibles++;
       });
@@ -999,6 +1055,7 @@
       sin.hidden = !(palabras.length && total === 0);
       sin.textContent = "No encontramos “" + String(texto).trim() + "”. Probá con otra palabra.";
     }
+    return total;
   }
 
   // ---------- Pedido ----------
