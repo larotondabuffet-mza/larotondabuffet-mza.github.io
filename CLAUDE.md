@@ -34,3 +34,4 @@ Cuando el dueño diga "volvé atrás" / "no me gusta, volvé a la de antes":
 | 2 | 12/12/2026 | `84a9d1b123c2fe88cea3a7aba46a8e18321120b7` | Carta con las 9 mejoras de diseño, antes de sumar "Ordenar fotos" al editor (con lo cargado desde el celular hasta el 12/12 18:44). |
 | 3 | 17/12/2026 | `6f574280bc2a46ffe73ff8cdaf361187f9fff5b7` | Carta con "Ordenar fotos", antes del arreglo de fotos sin bordes borrosos (fotos alejadas con relleno borroso; con lo cargado desde el celular hasta el 16/12 22:06). |
 | 4 | 17/12/2026 | `7959292440746fc7a0df264b3ca371b635c1e8d9` | Carta con las fotos de la lista llenando el recuadro (con zoom, sin borroso); al dueño no le gustó: prefería la lista alejada como la versión 3. |
+| 5 | 22/12/2026 | `ee51abafb7e141ca094c34992f9eb29348283c4c` | Carta con la lista de fotos alejada y la foto grande sin bordes borrosos, antes de los 5 arreglos (fotos de a poco, cruz de Mi pedido, número de mesa, volver al pedido, buscador). |
