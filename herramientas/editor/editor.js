@@ -1765,6 +1765,8 @@ function confirmarPrecios(dudas) {
     const d = $("#dialogo");
     let sigue = false;
     const cerrar = () => {
+      if (d.open) return; // aviso atrasado de una ventana anterior
+      d.removeEventListener("close", cerrar);
       ok(sigue);
       if (!sigue) irACorregir(dudas[0]);
     };
@@ -1782,7 +1784,7 @@ function confirmarPrecios(dudas) {
           },
         }, "Está bien, guardar")));
     $("#dialogo-cerrar").hidden = true;
-    d.addEventListener("close", cerrar, { once: true });
+    d.addEventListener("close", cerrar);
   });
 }
 

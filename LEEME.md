@@ -27,6 +27,10 @@ Dirección: **https://larotondabuffet-mza.github.io/editar** (no hace falta la n
 - La notebook, al abrir el editor, trae sola lo que se cambió desde el celular. Si tenía cambios sin publicar,
   **Publicar** junta las dos cosas (si se cambió lo mismo en los dos lados, queda lo de la notebook).
 - La vista previa al compartir el link por WhatsApp se actualiza la próxima vez que publiques desde la notebook.
+- **Los cambios sin guardar no se pierden**: si el celular recarga la página o la cerrás, al volver a abrir el editor
+  (en ese mismo celular) aparecen de nuevo, fotos incluidas, y elegís si seguir o descartarlos.
+- **Precios raros**: antes de guardar pregunta si un precio parece un error (menos de $ 100, la mitad o el doble que antes,
+  una opción mucho más barata que otra). Si está bien, tocás "Está bien, guardar" y no lo vuelve a preguntar.
 - Si perdés el celular: en GitHub, Settings → Developer settings → Personal access tokens, borrá la llave.
 
 ## Herramientas para vender más (todo desde el editor)
