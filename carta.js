@@ -1347,9 +1347,10 @@
     var cerrado = !!local && !local.abierto;
     var total = pesos(totalPedido());
     var idsEnPedido = pedido.map(function (l) { return l.id; });
-    return '<button class="hoja-cerrar" type="button" data-cerrar="1" aria-label="Cerrar">' + ICONO.cerrar + "</button>" +
+    // El título y la cruz van en una barra propia: al bajar, la cruz nunca queda encima de un "+".
+    return '<div class="hoja-cabeza"><h2 id="hoja-titulo">Mi pedido</h2>' +
+        '<button class="hoja-cerrar" type="button" data-cerrar="1" aria-label="Cerrar">' + ICONO.cerrar + "</button></div>" +
       '<div class="hoja-cuerpo">' +
-        '<h2 id="hoja-titulo">Mi pedido</h2>' +
         '<ul class="lineas">' +
           pedido.map(function (l, i) {
             var it = items[l.id];

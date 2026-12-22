@@ -734,6 +734,23 @@ span.encuadre > .relleno { display: none; }
   color: var(--oscuro);
   box-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
 }
+/* "Mi pedido": título y cruz en una barra propia, fija arriba. */
+.hoja-cabeza {
+  position: -webkit-sticky;
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 12px 8px 18px;
+  background: var(--tarjeta);
+}
+.hoja-cabeza h2 { margin: 0; font-family: var(--letra-titulos); font-weight: 700; font-size: 27px; line-height: 1.1; }
+.hoja-cabeza .hoja-cerrar { position: static; margin: 0; background: var(--fondo); box-shadow: none; }
+.hoja-pedido .hoja-cuerpo { padding-top: 0; }
 /* --hr = forma de la foto grande (carta.js, proporcionDetalle): entre cuadrada y 2:1, para que se vea entera. */
 .hoja-foto { position: relative; flex: none; aspect-ratio: var(--hr, 1.3333); background: var(--foto-fondo); overflow: hidden; }
 .hoja-foto .sin-foto { font-size: 88px; }
