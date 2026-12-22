@@ -1740,7 +1740,11 @@ function preciosRaros(d, antes) {
       const barata = variantes.reduce((a, b) => (b.precio < a.precio ? b : a));
       const cara = variantes.reduce((a, b) => (b.precio > a.precio ? b : a));
       if (!avisado && barata.precio < cara.precio * 0.35) {
-        sumar(`“${p.nombre}”`, `“${barata.nombre}” está a ${$$(barata.precio)} y “${cara.nombre}” a ${$$(cara.precio)}`, donde);
+        // Si la opción ya se llama como el producto, no se repite el nombre.
+        const repetido = clave(barata.nombre).startsWith(clave(p.nombre));
+        const cual = repetido ? "" : `“${barata.nombre}” `;
+        sumar(`“${repetido ? barata.nombre : p.nombre}”`,
+          `${cual}está a ${$$(barata.precio)} y “${cara.nombre}” a ${$$(cara.precio)}`, donde);
       }
     });
   });
