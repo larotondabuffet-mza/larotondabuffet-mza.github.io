@@ -21,6 +21,7 @@ function urlFoto(src) {
 
 let datos = null;
 let sinGuardar = false;
+let ediciones = 0; // cuenta los cambios: si se edita algo mientras se está publicando, no se da por guardado
 let guardando = false;
 let negocioAbierto = false;
 let porEnfocar = null; // producto u oferta recién agregado: se pone el cursor en su nombre
@@ -144,6 +145,8 @@ function avisar(texto, tipo = "") {
 function mostrarDialogo(titulo, ...contenido) {
   $("#dialogo-titulo").textContent = titulo;
   $("#dialogo-cuerpo").replaceChildren(...contenido);
+  $("#dialogo-cerrar").hidden = false;
+  delete $("#dialogo").dataset.elegir;
   const d = $("#dialogo");
   if (!d.open) d.showModal();
 }
@@ -152,7 +155,131 @@ function mostrarDialogo(titulo, ...contenido) {
 
 function marcar() {
   sinGuardar = true;
+  ediciones++;
+  clearTimeout(esperaBorrador);
+  esperaBorrador = setTimeout(guardarBorrador, 300);
   actualizarEstado();
+}
+
+// ---------- Borrador: lo que se está cambiando no se pierde ----------
+// El iPhone recarga la página sola cuando el editor queda un rato atrás de otra app. Por eso cada cambio
+// queda anotado en este navegador y, al volver a abrir el editor, se recupera. Se borra al guardar.
+
+const BORRADOR = "editor-carta-borrador";
+let esperaBorrador = null;
+let baseBorrador = ""; // de qué carta guardada salió lo que se está editando
+
+// Huella de una carta (sin la fecha), para saber si alguien la cambió desde otro lado.
+function huellaCarta(d) {
+  const texto = JSON.stringify({ ...d, actualizado: undefined });
+  let h = 5381;
+  for (let i = 0; i < texto.length; i++) h = ((h * 33) ^ texto.charCodeAt(i)) >>> 0;
+  return texto.length + "-" + h.toString(36);
+}
+
+function guardarBorrador() {
+  clearTimeout(esperaBorrador);
+  if (!sinGuardar || !datos) return;
+  try { localStorage.setItem(BORRADOR, JSON.stringify({ t: Date.now(), base: baseBorrador, datos })); } catch { /* sin memoria del navegador */ }
+}
+
+function borrarBorrador() {
+  clearTimeout(esperaBorrador);
+  try { localStorage.removeItem(BORRADOR); } catch { /* sin memoria del navegador */ }
+  if (EN_INTERNET) Nube.olvidarFotosSinSubir();
+}
+
+function leerBorrador() {
+  try {
+    const b = JSON.parse(localStorage.getItem(BORRADOR));
+    return b && b.datos && Array.isArray(b.datos.categorias) ? b : null;
+  } catch { return null; }
+}
+
+// Fotos del borrador que ya no están en ningún lado: se sacan, para no dejar un producto con la foto rota.
+function sacarFotosPerdidas(d) {
+  const perdidas = [];
+  const revisar = (obj, clave, nombre) => {
+    if (!obj || !obj[clave] || Nube.existeFoto(obj[clave])) return;
+    delete obj[clave];
+    delete obj[claveAjuste(clave)];
+    perdidas.push(nombre || "un producto");
+  };
+  for (const k of ["portada", "logo"]) revisar(d.negocio, k, k);
+  for (const o of d.ofertas || []) revisar(o, "foto", o.titulo);
+  for (const s of d.sugerencias || []) revisar(s, "foto", s.nombre);
+  for (const c of d.categorias) for (const p of c.productos || []) {
+    revisar(p, "foto", p.nombre);
+    for (const v of p.variantes || []) revisar(v, "foto", `${p.nombre} (${v.nombre || "opción"})`);
+  }
+  return perdidas;
+}
+
+// Al abrir el editor: si quedó algo sin guardar, se recupera.
+async function recuperarBorrador() {
+  const b = leerBorrador();
+  if (!b) return;
+  if (EN_INTERNET) await Nube.recuperarFotos();
+  const publicada = preparar();
+  const perdidas = EN_INTERNET ? sacarFotosPerdidas(b.datos) : [];
+  const usar = () => {
+    cargarDatos(b.datos);
+    abiertos.clear();
+    marcar();
+    dibujar();
+  };
+  const descartar = () => {
+    cargarDatos(JSON.parse(JSON.stringify(publicada)));
+    sinGuardar = false;
+    borrarBorrador();
+    abiertos.clear();
+    dibujar();
+    actualizarEstado();
+    $("#dialogo").close();
+    avisar("Listo: quedó la carta como estaba guardada.");
+  };
+  const deOtraCarta = b.base !== baseBorrador;
+  const cuando = fechaVersion(new Date(b.t).toISOString()).toLowerCase();
+  cargarDatos(b.datos);
+  const recuperada = preparar();
+  if (huellaCarta(recuperada) === huellaCarta(publicada)) { // no había nada distinto
+    cargarDatos(JSON.parse(JSON.stringify(publicada)));
+    borrarBorrador();
+    dibujar();
+    return;
+  }
+  const cambios = resumenCambios(publicada, recuperada);
+  if (!cambios.length) cambios.push("Algo que habías empezado a cargar (por ejemplo, un producto sin nombre).");
+  const lista = el("ul", { class: "cambios-version" },
+    cambios.slice(0, 12).map((t) => el("li", {}, t)),
+    cambios.length > 12 ? el("li", {}, `…y ${cambios.length - 12} cambios más.`) : null);
+  const avisoFotos = perdidas.length
+    ? el("p", { class: "ayuda alerta" }, `⚠ Hay que volver a subir la foto de: ${perdidas.join(", ")}.`) : "";
+
+  if (!deOtraCarta) {
+    usar();
+    mostrarDialogo("Recuperé tus cambios sin guardar",
+      el("p", {}, `La última vez (${cuando}) quedaron cambios sin guardar. Ya están de nuevo en el editor:`),
+      lista, avisoFotos,
+      el("p", {}, `Todavía no los ven los clientes: tocá “${$("#guardar").textContent}” cuando estén listos.`),
+      el("div", { class: "botones-version" },
+        el("button", { type: "button", class: "btn principal", onclick: () => $("#dialogo").close() }, "Seguir editando"),
+        el("button", { type: "button", class: "btn", onclick: descartar }, "Descartar esos cambios")));
+    $("#dialogo-cerrar").hidden = true;
+    return;
+  }
+  // La carta cambió desde otro lado (notebook u otro celular): acá sí hay que elegir.
+  cargarDatos(JSON.parse(JSON.stringify(publicada)));
+  dibujar();
+  mostrarDialogo("Tenías cambios sin guardar",
+    el("p", {}, `Son de ${cuando}, pero después la carta se cambió desde otro lado. Si recuperás lo tuyo, la carta queda así:`),
+    lista, avisoFotos,
+    el("p", { class: "ayuda" }, "Fijate que no se pise algo nuevo. Si no estás seguro, descartá lo tuyo y volvé a hacer el cambio."),
+    el("div", { class: "botones-version" },
+      el("button", { type: "button", class: "btn principal", onclick: () => { usar(); $("#dialogo").close(); } }, "Recuperar lo mío"),
+      el("button", { type: "button", class: "btn", onclick: descartar }, "Descartar lo mío")));
+  $("#dialogo-cerrar").hidden = true;
+  $("#dialogo").dataset.elegir = "1"; // no se cierra con Escape: hay que elegir
 }
 
 // null = no se sabe (carpeta sin GitHub o sin respuesta); true = hay cambios guardados que los clientes todavía no ven.
@@ -1559,13 +1686,22 @@ async function guardar() {
     return false;
   }
   guardando = true;
+  guardarBorrador(); // si se corta en el medio, no se pierde
+  const edicion = ediciones;
   actualizarEstado();
+  // Lo que se haya cambiado mientras se guardaba sigue pendiente.
+  const quedoGuardado = () => {
+    baseBorrador = huellaCarta(limpio);
+    sinGuardar = ediciones !== edicion;
+    if (sinGuardar) guardarBorrador();
+    else borrarBorrador();
+  };
   try {
     if (EN_INTERNET) {
       limpio.actualizado = hoyISO(new Date());
       await Nube.guardar(JSON.stringify(limpio, null, 2) + "\n", `Carta actualizada ${fechaHora()} (desde el celular)`);
       datos.actualizado = limpio.actualizado;
-      sinGuardar = false;
+      quedoGuardado();
       sinPublicar = false;
       avisar(sinPrecio.length
         ? `✓ Publicado. Sin precio (en la carta dice “Consultar”): ${sinPrecio.join(", ")}.`
@@ -1578,7 +1714,7 @@ async function guardar() {
       body: JSON.stringify(limpio),
     });
     datos.actualizado = r.actualizado;
-    sinGuardar = false;
+    quedoGuardado();
     sinPublicar = true;
     avisar(sinPrecio.length
       ? `Guardado. Sin precio (en la carta dice “Consultar”): ${sinPrecio.join(", ")}.`
@@ -1599,8 +1735,8 @@ async function guardar() {
 function avisarConflicto() {
   mostrarDialogo("La carta cambió desde otro lado",
     el("p", {}, "Mientras editabas, se publicaron cambios desde la notebook u otro celular. Para no borrarlos, no guardé lo tuyo."),
-    el("p", {}, "Tocá “Traer la carta nueva” y volvé a hacer tu cambio (lo que no se guardó se pierde)."),
-    el("button", { type: "button", class: "btn principal", onclick: () => { sinGuardar = false; location.reload(); } }, "Traer la carta nueva"));
+    el("p", {}, "Tocá “Traer la carta nueva”: te muestro qué habías cambiado y elegís si recuperarlo."),
+    el("button", { type: "button", class: "btn principal", onclick: () => { guardarBorrador(); sinGuardar = false; location.reload(); } }, "Traer la carta nueva"));
 }
 
 async function publicarCarta() {
@@ -1637,6 +1773,7 @@ async function releerCarta() {
     const r = await fetch("/api/menu", { cache: "no-store" });
     if (!r.ok) return;
     cargarDatos(JSON.parse(await r.text()));
+    baseBorrador = huellaCarta(preparar());
     abiertos.clear();
     dibujar();
   } catch { /* queda lo que se ve; al volver a abrir el editor se lee de nuevo */ }
@@ -1838,6 +1975,7 @@ function pieInternet() {
         if (!confirm("¿Olvidar la llave en este celular? Para volver a editar desde acá vas a tener que pegarla de nuevo (o hacer una nueva).")) return;
         Nube.salir();
         sinGuardar = false;
+        borrarBorrador();
         location.reload();
       },
     }, "Olvidar la llave en este celular"));
@@ -1918,10 +2056,14 @@ async function iniciar() {
     fallo("menu.json quedó mal escrito", "Alguien lo cambió a mano y le falta una coma, comilla o llave. Abrí “Carta y QR”: la ventana negra dice en qué línea está el error. Si no, en la carpeta hay una copia anterior llamada menu.anterior.json.");
     return;
   }
+  baseBorrador = huellaCarta(preparar());
   dibujar();
+  await recuperarBorrador();
   actualizarEstado();
   consultarPublicacion();
-  if (traido && traido.estado === "traido") {
+  if ($("#dialogo").open) {
+    // Ya hay un aviso a la vista (lo que se recuperó): el otro no lo tapa.
+  } else if (traido && traido.estado === "traido") {
     avisar("✓ Se trajeron los cambios que hiciste desde el celular.");
   } else if (traido && traido.estado === "pendiente") {
     mostrarDialogo("Hay cambios hechos desde el celular",
@@ -1943,6 +2085,10 @@ async function iniciar() {
       if (sinGuardar) guardar();
     }
   });
+  // Al pasar a otra app o cerrar, el borrador queda anotado en el momento.
+  document.addEventListener("visibilitychange", () => { if (document.hidden) guardarBorrador(); });
+  window.addEventListener("pagehide", guardarBorrador);
+  $("#dialogo").addEventListener("cancel", (e) => { if ($("#dialogo").dataset.elegir) e.preventDefault(); });
   window.addEventListener("beforeunload", (e) => {
     if (sinGuardar) e.preventDefault();
   });

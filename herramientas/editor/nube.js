@@ -221,7 +221,57 @@ const Nube = (() => {
     const { blob, extension } = await achicar(archivo, opciones);
     const camino = nombreLibre(limpio, extension);
     fotos.set(camino, { blob, url: URL.createObjectURL(blob), subida: false });
+    await anotarFoto(camino, blob);
     return { foto: camino, kb: Math.round(blob.size / 1024) };
+  }
+
+  // ---------- Fotos elegidas pero todavía sin publicar ----------
+  // Quedan anotadas en el navegador (IndexedDB), así no se pierden si el celular recarga la página.
+  // Si el navegador no deja, el editor anda igual: solo habría que volver a elegir la foto.
+  function almacen(modo, hacer) {
+    return new Promise((ok) => {
+      try {
+        const abrir = indexedDB.open("editor-carta", 1);
+        abrir.onupgradeneeded = () => abrir.result.createObjectStore("fotos");
+        abrir.onerror = () => ok(null);
+        abrir.onsuccess = () => {
+          const base = abrir.result;
+          try {
+            const tx = base.transaction("fotos", modo);
+            const r = hacer(tx.objectStore("fotos"));
+            tx.oncomplete = () => { base.close(); ok(r); };
+            tx.onerror = tx.onabort = () => { base.close(); ok(null); };
+          } catch { base.close(); ok(null); }
+        };
+      } catch { ok(null); }
+    });
+  }
+
+  async function anotarFoto(camino, blob) {
+    try {
+      const bytes = await blob.arrayBuffer();
+      await almacen("readwrite", (s) => { s.put({ bytes, tipo: blob.type }, camino); });
+    } catch { /* sin memoria del navegador */ }
+  }
+
+  async function recuperarFotos() {
+    const guardadas = await almacen("readonly", (s) => ({ caminos: s.getAllKeys(), valores: s.getAll() }));
+    if (!guardadas) return;
+    guardadas.caminos.result.forEach((camino, i) => {
+      if (enGitHub.has(camino) || fotos.has(camino)) return;
+      const { bytes, tipo } = guardadas.valores.result[i];
+      const blob = new Blob([bytes], { type: tipo });
+      fotos.set(camino, { blob, url: URL.createObjectURL(blob), subida: false });
+    });
+  }
+
+  // Después de publicar (o de descartar): lo anotado ya no hace falta.
+  function olvidarFotosSinSubir() {
+    return almacen("readwrite", (s) => { s.clear(); });
+  }
+
+  function existeFoto(src) {
+    return enGitHub.has(src) || fotos.has(src);
   }
 
   // Las fotos recién subidas todavía no están en la carta publicada: se muestran desde el celular.
@@ -278,6 +328,9 @@ const Nube = (() => {
     salir,
     cargar,
     prepararFoto,
+    recuperarFotos,
+    olvidarFotosSinSubir,
+    existeFoto,
     urlFoto,
     guardar,
     versiones,
