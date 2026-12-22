@@ -144,7 +144,22 @@
         if (en.target.classList.contains("oferta")) bajarFotos(en.target.nextElementSibling);
       });
     }, { rootMargin: "100% 0px" });
-    cadaUno(tarjetas, function (t) { vigiaFotos.observe(t); });
+    // Primero la foto de la primera oferta, sola; las demás arrancan cuando esa llegó
+    // (o si el cliente ya está bajando, o a los 8 segundos si algo la traba).
+    var vigia = vigiaFotos;
+    var empezo = false;
+    function empezar() {
+      if (empezo) return;
+      empezo = true;
+      window.removeEventListener("scroll", empezar);
+      if (vigia === vigiaFotos) cadaUno(tarjetas, function (t) { vigia.observe(t); });
+    }
+    var primera = carta.querySelector(".oferta img[src]:not(.relleno)");
+    if (!primera || primera.complete) { empezar(); return; }
+    primera.addEventListener("load", empezar);
+    primera.addEventListener("error", empezar);
+    window.addEventListener("scroll", empezar, { passive: true });
+    setTimeout(empezar, 8000);
   }
 
   // 15000 -> "15.000"
@@ -827,7 +842,7 @@
     return '<span class="sin-foto" aria-hidden="true">' + esc(it.emoji) + "</span>" +
       (it.foto
         ? fotoAjustada(it.foto, it.ajuste, 'alt="' + esc(alt || "") + '" width="' + ancho + '" height="' + alto + '"' +
-          ' decoding="async"', detalle, diferida)
+          (diferida === false ? ' fetchpriority="high"' : "") + ' decoding="async"', detalle, diferida)
         : "");
   }
 

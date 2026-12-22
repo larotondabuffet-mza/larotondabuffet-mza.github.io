@@ -44,7 +44,7 @@ Dirección: **https://larotondabuffet-mza.github.io/editar** (no hace falta la n
 - **Pedir por WhatsApp** (Datos del local → Pedidos): el pedido te llega escrito a tu WhatsApp, con nombre, total
   y aclaraciones. Si hacés envíos, también pide la dirección. Viene apagado: lo prendés cuando quieras.
 - **Para comer acá o para retirar**: antes de mandar el pedido por WhatsApp, el cliente tiene que elegirlo (y la dirección,
-  si hacés envíos). Te llega escrito en el mensaje y sale en la pantalla para el mozo.
+  si hacés envíos). Te llega escrito en el mensaje y sale en la pantalla para el mozo. Si es para comer acá, puede poner el número de mesa (opcional).
 - **Horario con días y horas** (Datos del local → "Cargar días y horas"): la carta muestra "Abierto · cierra a las 23 h" o
   "Cerrado · abre mañana a las 7 h", y cerrado no deja mandar pedidos por WhatsApp. Se pueden cargar varios horarios
   (mañana y tarde) y horarios que pasan la medianoche. Usa la hora argentina aunque el celular del cliente esté en otra zona.
