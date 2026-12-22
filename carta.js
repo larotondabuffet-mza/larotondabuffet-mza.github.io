@@ -37,7 +37,7 @@
   var extras = []; // lo que se carga en el editor para "¿Le sumás algo?" (solo aparece ahí)
   var items = {}; // todo lo que se puede abrir o pedir, por id
   var pedido = []; // [{ id, variante, cantidad }]
-  var formulario = { nombre: "", modo: "", direccion: "", aclaraciones: "" }; // modo: "local" | "retiro" | "envio" (lo elige el cliente)
+  var formulario = { nombre: "", modo: "", mesa: "", direccion: "", aclaraciones: "" }; // modo: "local" | "retiro" | "envio" (lo elige el cliente)
   var MODOS = { local: "Para comer acá", retiro: "Para retirar", envio: "Envío a domicilio" };
   var seleccion = { id: null, variante: 0, cantidad: 1 };
   var claveGuardado = "carta-pedido";
@@ -1295,6 +1295,12 @@
     return !!negocio.pedidos_whatsapp && numeroWhatsApp().length >= 8;
   }
 
+  // "5" -> "Mesa 5" ; "la de la ventana" -> "Mesa: la de la ventana". Solo si es para comer acá.
+  function mesa() {
+    var m = formulario.modo === "local" ? formulario.mesa.trim().replace(/^mesa\s*:?\s*/i, "") : "";
+    return m ? (/^\d/.test(m) ? "Mesa " : "Mesa: ") + m : "";
+  }
+
   function mensajeWhatsApp() {
     var partes = [
       "¡Hola" + (negocio.nombre ? " " + negocio.nombre : "") + "! Quiero hacer este pedido:",
@@ -1307,7 +1313,7 @@
       "*Total: " + pesos(totalPedido()) + "*"
     ];
     var extra = [];
-    if (formulario.modo === "local") extra.push("*Para comer en el local*");
+    if (formulario.modo === "local") extra.push("*Para comer en el local*" + (mesa() ? " · *" + mesa() + "*" : ""));
     else if (formulario.modo === "retiro") extra.push("*Para retirar en el local*");
     else if (formulario.modo === "envio") extra.push("*Envío a domicilio*" + (formulario.direccion.trim() ? ": " + formulario.direccion.trim() : ""));
     if (formulario.nombre.trim()) extra.push("Nombre: " + formulario.nombre.trim());
@@ -1332,6 +1338,9 @@
         '<div class="modos" role="radiogroup" aria-labelledby="titulo-modo">' + modo("local") + modo("retiro") + (negocio.envio ? modo("envio") : "") + "</div>" +
         '<p class="falta" id="falta-modo" hidden>Elegí una opción para poder mandar el pedido.</p>' +
       "</div>" +
+      (formulario.modo === "local"
+        ? '<label class="campo"><span>Número de mesa <small>(opcional)</small></span><input data-campo="mesa" type="text" inputmode="numeric" autocomplete="off" maxlength="30" value="' + esc(formulario.mesa) + '" placeholder="Ej.: 5"></label>'
+        : "") +
       (formulario.modo === "envio" && negocio.envio
         ? '<label class="campo" id="campo-direccion"><span>Dirección de entrega</span><input data-campo="direccion" type="text" autocomplete="street-address" maxlength="120" value="' + esc(formulario.direccion) + '" placeholder="Calle, número y barrio">' +
           '<p class="falta" id="falta-direccion" hidden>Escribí la dirección para que te lo llevemos.</p></label>'
@@ -1423,7 +1432,8 @@
         "<ul>" + pedido.map(function (l) {
           return "<li><b>" + l.cantidad + " ×</b> " + esc(items[l.id].nombre) + (l.variante ? " <small>(" + esc(l.variante) + ")</small>" : "") + "</li>";
         }).join("") + "</ul>" +
-        (formulario.modo && MODOS[formulario.modo] ? '<p class="mozo-modo">' + esc(MODOS[formulario.modo]) + "</p>" : "") +
+        (formulario.modo && MODOS[formulario.modo] ? '<p class="mozo-modo">' + esc(MODOS[formulario.modo] + (mesa() ? " · " + mesa() : "")) + "</p>" : "") +
+        (formulario.nombre.trim() ? '<p class="mozo-nombre">A nombre de <b>' + esc(formulario.nombre.trim()) + "</b></p>" : "") +
         (formulario.aclaraciones.trim() ? '<p class="mozo-nota">' + esc(formulario.aclaraciones.trim()) + "</p>" : "") +
         '<p class="mozo-total">Total ' + pesos(totalPedido()) + "</p>" +
         '<p class="mozo-ayuda">Mostrale esta pantalla al mozo o en la caja.</p>' +

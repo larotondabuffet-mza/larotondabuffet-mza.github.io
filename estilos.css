@@ -980,7 +980,9 @@ span.encuadre > .relleno { display: none; }
 .mozo ul { list-style: none; margin: 0; padding: 0; font-size: 26px; font-weight: 800; line-height: 1.25; }
 .mozo li { padding: 12px 0; border-bottom: 2px dashed var(--borde); }
 .mozo li small { color: var(--suave); font-size: 0.75em; }
-.mozo-nota { margin: 14px 0 0; font-size: 20px; font-weight: 700; color: var(--marron); }
+.mozo-nota { white-space: pre-line; margin: 14px 0 0; font-size: 20px; font-weight: 700; color: var(--marron); }
+.mozo-nombre { margin: 6px 0 0; font-size: 22px; font-weight: 600; }
+.mozo-nombre b { font-weight: 800; }
 .mozo-total { margin: 18px 0 22px; font-family: var(--letra-titulos); font-weight: 700; font-size: 36px; }
 .mozo-ayuda { margin: auto 0 12px; color: var(--suave); font-weight: 700; text-align: center; }
 .mozo .boton-principal { flex: none; justify-content: center; }
