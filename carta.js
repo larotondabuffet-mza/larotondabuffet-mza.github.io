@@ -1199,14 +1199,26 @@
     actualizarPedido();
   }
 
+  var desdePedido = false; // el producto abierto salió de "Mi pedido"
+  var alturaPedido = 0; // hasta dónde había bajado el cliente en "Mi pedido"
+  var volvioAlPedido = 0; // cuándo se volvió (para no tomar un doble toque como toque en el pedido)
+
+  // Cierra lo de arriba: si el producto se abrió desde "Mi pedido", vuelve ahí; si no, a la carta.
+  function cerrarVentana() {
+    if (hojaAbierta !== "detalle" || !desdePedido) { cerrarHoja(); return; }
+    volverAlPedido();
+    if (history.state && history.state.encima) history.back();
+  }
+
   function cerrarHoja(desdeHistorial) {
     if (hoja.hidden) return;
+    desdePedido = false;
     hoja.className = "hoja";
     hoja.hidden = true;
     hojaCaja.innerHTML = "";
     document.documentElement.className = "";
     hojaAbierta = null;
-    if (!desdeHistorial && history.state && history.state.hoja) history.go(history.state.mozo ? -2 : -1);
+    if (!desdeHistorial && history.state && history.state.hoja) history.go(history.state.encima ? -2 : -1);
     if (ultimoFoco && ultimoFoco.focus && document.body.contains(ultimoFoco)) ultimoFoco.focus();
   }
 
@@ -1221,6 +1233,12 @@
   function abrirDetalle(id) {
     var it = items[id];
     if (!it) return;
+    // Desde "Mi pedido" (¿Le sumás algo?): al cerrar o agregar se vuelve al pedido, no a la carta.
+    if (hojaAbierta === "pedido") {
+      alturaPedido = hojaCaja.scrollTop;
+      desdePedido = true;
+      try { history.pushState({ hoja: true, encima: true }, ""); } catch (e) { /* sin historial */ }
+    }
     contar("vio/" + it.nombre);
     seleccion = { id: id, variante: 0, cantidad: 1 };
     var conFotos = opcionesConFoto(it);
@@ -1424,7 +1442,7 @@
   }
 
   function abrirMozo() {
-    var desdePedido = !hoja.hidden;
+    var habiaVentana = !hoja.hidden;
     ocultarAviso(); // pantalla limpia para el mozo
     abrirHoja("mozo",
       '<div class="mozo">' +
@@ -1440,13 +1458,19 @@
         '<button class="boton-principal" type="button" data-volver-pedido="1"><span>Volver</span></button>' +
       "</div>");
     // Así el botón "atrás" del celular vuelve al pedido en vez de cerrar todo.
-    if (desdePedido) {
-      try { history.pushState({ hoja: true, mozo: true }, ""); } catch (e) { /* sin historial */ }
+    if (habiaVentana) {
+      try { history.pushState({ hoja: true, encima: true }, ""); } catch (e) { /* sin historial */ }
     }
   }
 
   function volverAlPedido() {
+    var desdeProducto = desdePedido;
+    desdePedido = false;
     abrirHoja("pedido", pedidoHTML());
+    if (desdeProducto) {
+      hojaCaja.scrollTop = alturaPedido;
+      volvioAlPedido = Date.now();
+    }
   }
 
   // ---------- Compartir y avisos ----------
@@ -1539,7 +1563,14 @@
     var el;
     if (!t.closest) return;
 
-    if ((el = t.closest("[data-cerrar]"))) { cerrarHoja(); return; }
+    // Doble toque en "Agregar" o en la cruz: el segundo caería en un botón de "Mi pedido".
+    if (hojaAbierta === "pedido" && Date.now() - volvioAlPedido < 400) {
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      return;
+    }
+
+    if (t.closest("[data-cerrar]")) { cerrarVentana(); return; }
 
     // Antes de abrir WhatsApp: que diga si es para comer acá, para retirar o con envío.
     if (t.closest("#enviar-whatsapp")) {
@@ -1576,7 +1607,7 @@
 
     if (t.closest("[data-confirmar]")) {
       agregar(seleccion.id, seleccion.variante, seleccion.cantidad);
-      cerrarHoja();
+      cerrarVentana();
       return;
     }
 
@@ -1597,7 +1628,7 @@
 
     if (t.closest("[data-mostrar-mozo]")) { abrirMozo(); return; }
     if (t.closest("[data-volver-pedido]")) {
-      if (history.state && history.state.mozo) history.back(); // vuelve por el historial (lo atiende "popstate")
+      if (history.state && history.state.encima) history.back(); // vuelve por el historial (lo atiende "popstate")
       else volverAlPedido();
       return;
     }
@@ -1678,10 +1709,13 @@
   });
 
   document.addEventListener("keydown", function (e) {
-    if (e.key === "Escape" && hojaAbierta) cerrarHoja();
+    if (e.key === "Escape" && hojaAbierta) cerrarVentana();
   });
   window.addEventListener("popstate", function () {
-    if (hojaAbierta === "mozo" && history.state && history.state.hoja) { volverAlPedido(); return; }
+    if (hojaAbierta && history.state && history.state.hoja) {
+      if (hojaAbierta === "mozo" || desdePedido) volverAlPedido();
+      return;
+    }
     cerrarHoja(true);
   });
 
