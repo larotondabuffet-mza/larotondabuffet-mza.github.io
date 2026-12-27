@@ -504,6 +504,7 @@
       })
       .catch(function (e) {
         cargando = false;
+        document.body.className = "";
         // Lo más común en la mesa: poca señal o el celular sin datos. Mensaje claro y un botón para reintentar.
         carta.innerHTML =
           '<div class="aviso-error"><strong>No se pudo cargar la carta.</strong><br>' +

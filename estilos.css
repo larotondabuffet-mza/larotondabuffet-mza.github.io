@@ -264,6 +264,15 @@ a.dato span { text-decoration: underline; text-decoration-color: rgba(252, 233, 
 /* ---------- Secciones ---------- */
 .carta { max-width: 1000px; margin: 0 auto; padding: 0 12px 8px; }
 .cargando, .aviso { padding: 40px 0; text-align: center; color: var(--suave); }
+/* Mientras llega el menú (class="armando" en index.html; la saca carta.js) se guarda el lugar de cada cosa:
+   así la carta no pega un salto cuando aparece, y se ve que está cargando. */
+.armando .subtitulo:empty { display: block; height: 21px; }
+.armando .datos-negocio:empty { display: flex; height: 34px; }
+.armando .pildoras { min-height: 48px; }
+.armando .cargando { margin: 0; padding: 26px 0 16px; }
+.esqueleto { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.esqueleto i { height: 200px; border-radius: 22px; background: var(--foto-fondo); opacity: 0.6; }
+.esqueleto i:first-child { grid-column: 1 / -1; height: 290px; }
 .aviso-error {
   margin: 24px 0;
   padding: 16px;

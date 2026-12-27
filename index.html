@@ -40,8 +40,8 @@
   <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap"></noscript>
   <link rel="stylesheet" href="estilos.css">
 </head>
-<body>
-  <header class="portada" id="portada">
+<body class="armando">
+  <header class="portada con-foto" id="portada">
     <div class="portada-foto" id="portada-foto"></div>
     <div class="portada-acciones" id="portada-acciones"></div>
     <div class="portada-marca">
@@ -52,6 +52,8 @@
       </div>
     </div>
     <ul class="datos-negocio" id="datos-negocio"></ul>
+    <!-- El nombre del local aparece enseguida, sin esperar al menú (sale del título de la página). -->
+    <script>document.getElementById("nombre-negocio").textContent = document.title.replace(/ · Carta$/, "");</script>
   </header>
 
   <nav class="nav" id="nav" aria-label="Categorías">
@@ -69,6 +71,7 @@
 
   <main id="carta" class="carta">
     <p class="cargando">Cargando carta…</p>
+    <div class="esqueleto" aria-hidden="true"><i></i><i></i><i></i></div>
   </main>
 
   <footer class="pie" id="pie"></footer>
