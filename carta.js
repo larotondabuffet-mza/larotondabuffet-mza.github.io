@@ -1384,6 +1384,7 @@
     hojaCaja.className = "hoja-caja hoja-" + tipo;
     hojaCaja.setAttribute("aria-labelledby", "hoja-titulo");
     hojaAbierta = tipo;
+    pantallaPrendida(tipo === "mozo");
     if (!yaAbierta) {
       ultimoFoco = document.activeElement;
       hoja.hidden = false;
@@ -1396,6 +1397,17 @@
     hojaCaja.scrollTop = 0;
     hojaCaja.focus();
     actualizarPedido();
+  }
+
+  // Mientras se le muestra el pedido al mozo, la pantalla del celular no se apaga (si el celular lo permite).
+  var candado = null;
+  function pantallaPrendida(si) {
+    if (candado) candado.then(function (c) { c.release(); }).catch(function () { /* no se pudo */ });
+    candado = null;
+    if (si && navigator.wakeLock) {
+      candado = navigator.wakeLock.request("screen");
+      candado.catch(function () { /* el celular no quiso (ahorro de batería) */ });
+    }
   }
 
   var desdePedido = false; // el producto abierto salió de "Mi pedido"
@@ -1417,6 +1429,7 @@
     hojaCaja.innerHTML = "";
     document.documentElement.className = "";
     hojaAbierta = null;
+    pantallaPrendida(false);
     if (!desdeHistorial && history.state && history.state.hoja) history.go(history.state.encima ? -2 : -1);
     if (ultimoFoco && ultimoFoco.focus && document.body.contains(ultimoFoco)) ultimoFoco.focus();
   }
@@ -1506,6 +1519,7 @@
     var unitario = it.variantes.length ? it.variantes[seleccion.variante].precio : it.precio;
     boton.innerHTML = "<span>Agregar</span><span>" + pesos(unitario * seleccion.cantidad) + "</span>";
     $("cantidad-valor").textContent = seleccion.cantidad;
+    hojaCaja.querySelector('[data-cantidad="-1"]').disabled = seleccion.cantidad <= 1;
   }
 
   function puedeWhatsApp() {
@@ -1638,9 +1652,22 @@
 
   function refrescarPedido() {
     if (hojaAbierta !== "pedido") return;
+    // Se vuelve a dibujar todo, pero sin que se note: misma altura, misma sugerencia a la vista y mismo botón elegido.
     var y = hojaCaja.scrollTop;
+    var fila = hojaCaja.querySelector(".sugerencias-fila");
+    var x = fila ? fila.scrollLeft : 0;
+    var foco = document.activeElement;
+    var marca = null;
+    if (foco && hojaCaja.contains(foco)) {
+      if (foco.hasAttribute("data-linea")) marca = '[data-linea="' + foco.getAttribute("data-linea") + '"][data-delta="' + foco.getAttribute("data-delta") + '"]';
+      else if (foco.hasAttribute("data-modo")) marca = '[data-modo="' + foco.getAttribute("data-modo") + '"]';
+    }
     hojaCaja.innerHTML = pedidoHTML();
     hojaCaja.scrollTop = y;
+    fila = hojaCaja.querySelector(".sugerencias-fila");
+    if (fila) fila.scrollLeft = x;
+    foco = marca && hojaCaja.querySelector(marca);
+    if (foco) foco.focus({ preventScroll: true });
     actualizarPedido();
   }
 

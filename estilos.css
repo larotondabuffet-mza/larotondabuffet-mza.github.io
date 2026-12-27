@@ -876,7 +876,12 @@ span.encuadre > .relleno { display: none; }
   box-shadow: 0 1px 3px rgba(43, 20, 8, 0.15);
 }
 .cantidad > span { min-width: 28px; text-align: center; font-weight: 800; font-size: 18px; }
+.cantidad button:disabled { opacity: 0.4; box-shadow: none; cursor: default; }
 .cantidad-chica button { width: 36px; height: 36px; }
+/* Botones que se ven chicos pero se tocan como uno de 44: el dedo acierta aunque caiga apenas al lado. */
+.cantidad-chica button, .hoja .mas { touch-action: manipulation; }
+.cantidad-chica button { position: relative; }
+.cantidad-chica button::after, .sug .mas::after, .hoja-cerrar::after { content: ""; position: absolute; top: -5px; right: -5px; bottom: -5px; left: -5px; border-radius: 50%; }
 .cantidad-chica svg { width: 18px; height: 18px; }
 .boton-principal {
   flex: 1;
@@ -963,6 +968,8 @@ span.encuadre > .relleno { display: none; }
 .total { display: flex; align-items: baseline; justify-content: space-between; padding: 14px 0 2px; font-weight: 800; font-size: 18px; }
 .total strong { font-family: var(--letra-titulos); font-weight: 700; font-size: 30px; color: var(--marron); }
 
+/* Al escribir, el campo queda por encima de los botones fijos de abajo (antes podía quedar tapado). */
+.hoja-pedido .campo input, .hoja-pedido .campo textarea { scroll-margin: 90px 0 190px; }
 .formulario { display: grid; gap: 10px; margin-top: 14px; }
 .campo > span { display: block; margin-bottom: 4px; font-weight: 800; font-size: 14px; }
 .campo small { font-weight: 600; color: var(--suave); }
