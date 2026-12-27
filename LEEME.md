@@ -49,6 +49,10 @@ Dirección: **https://larotondabuffet-mza.github.io/editar** (no hace falta la n
   y aclaraciones. Si hacés envíos, también pide la dirección. Viene apagado: lo prendés cuando quieras.
 - **Para comer acá o para retirar**: antes de mandar el pedido por WhatsApp, el cliente tiene que elegirlo (y la dirección,
   si hacés envíos). Te llega escrito en el mensaje y sale en la pantalla para el mozo. Si es para comer acá, puede poner el número de mesa (opcional).
+- **Al volver de WhatsApp** la carta pregunta "¿Ya mandaste este pedido?", así no se manda dos veces. La mesa y el nombre
+  quedan escritos (solo en el celular del cliente, 12 horas). Lo que se saca del pedido se puede **deshacer**.
+- **Opciones con el nombre repetido** ("Hamburguesa - Simple" con las opciones "Hamburguesa - Simple" y "Hamburguesa - Doble"):
+  la carta muestra el nombre una sola vez y las opciones cortas ("Simple", "Doble"). El pedido llega "Hamburguesa (Doble)".
 - **Horario con días y horas** (Datos del local → "Cargar días y horas"): la carta muestra "Abierto · cierra a las 23 h" o
   "Cerrado · abre mañana a las 7 h", y cerrado no deja mandar pedidos por WhatsApp. Se pueden cargar varios horarios
   (mañana y tarde) y horarios que pasan la medianoche. Usa la hora argentina aunque el celular del cliente esté en otra zona.

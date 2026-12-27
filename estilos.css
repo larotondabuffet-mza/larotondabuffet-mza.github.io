@@ -780,7 +780,7 @@ span.encuadre > .relleno { display: none; }
   background: var(--tarjeta);
 }
 .hoja-cabeza h2 { margin: 0; font-family: var(--letra-titulos); font-weight: 700; font-size: 27px; line-height: 1.1; }
-.hoja-cabeza .hoja-cerrar { position: static; margin: 0; background: var(--fondo); box-shadow: none; }
+.hoja-cabeza .hoja-cerrar { position: relative; top: auto; margin: 0; background: var(--fondo); box-shadow: none; }
 .hoja-pedido .hoja-cuerpo { padding-top: 0; }
 /* --hr = forma de la foto grande (carta.js, proporcionDetalle): entre cuadrada y 2:1, para que se vea entera. */
 .hoja-foto { position: relative; flex: none; aspect-ratio: var(--hr, 1.3333); background: var(--foto-fondo); overflow: hidden; }

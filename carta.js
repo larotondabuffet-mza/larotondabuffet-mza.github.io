@@ -30,6 +30,9 @@
   var buscador = $("buscador");
   var campoBuscar = $("buscar");
 
+  // El nombre del local aparece enseguida, sin esperar al menú (sale del título de la página).
+  $("nombre-negocio").textContent = document.title.replace(/ · Carta$/, "");
+
   var datos = null;
   var negocio = {};
   var categorias = []; // categorías visibles, cada una con sus productos
@@ -1077,6 +1080,9 @@
     yendo = null;
   }
   window.addEventListener("scroll", function () {
+    // Arriba de todo siempre va marcada la primera (al subir de golpe tocando la hora del iPhone quedaba otra).
+    var primera = pildoras.firstElementChild;
+    if (!yendo && window.pageYOffset < 40 && primera && primera.getAttribute("aria-current") !== "true") marcarPildora(primera);
     if (!yendo) return;
     clearTimeout(yendo);
     yendo = setTimeout(soltarViaje, 160);
