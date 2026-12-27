@@ -39,6 +39,7 @@
   var pedido = []; // [{ id, variante, cantidad }]
   var formulario = { nombre: "", modo: "", mesa: "", direccion: "", aclaraciones: "" }; // modo: "local" | "retiro" | "envio" (lo elige el cliente)
   var MODOS = { local: "Para comer acá", retiro: "Para retirar", envio: "Envío a domicilio" };
+  var enviado = false; // ya se abrió WhatsApp con este pedido (para no mandarlo dos veces)
   var seleccion = { id: null, variante: 0, cantidad: 1 };
   var claveGuardado = "carta-pedido";
   var hojaAbierta = null; // "detalle" | "pedido" | "mozo"
@@ -520,6 +521,10 @@
   var textoMenu = "";
 
   function alVolver() {
+    if (enviado && hojaAbierta === "pedido") {
+      refrescarPedido();
+      hojaCaja.scrollTop = 0;
+    }
     revisarHorario();
     revisarPrecios();
   }
@@ -1147,7 +1152,17 @@
     var lineas = pedido.map(function (l) {
       return { id: l.id, variante: l.variante, cantidad: l.cantidad, nombre: items[l.id] ? items[l.id].nombre : l.nombre };
     });
-    try { localStorage.setItem(claveGuardado, JSON.stringify({ t: Date.now(), pedido: lineas })); } catch (e) { /* modo privado */ }
+    try { localStorage.setItem(claveGuardado, JSON.stringify({ t: Date.now(), pedido: lineas, formulario: formulario, enviado: enviado })); } catch (e) { /* modo privado */ }
+  }
+
+  // Mesa, nombre y demás datos que ya escribió el cliente: al ir a WhatsApp y volver, muchos celulares
+  // recargan la carta y antes había que escribirlos de nuevo. Quedan solo en su celular, el mismo tiempo que el pedido.
+  function leerFormulario(f) {
+    if (!f) return;
+    Object.keys(formulario).forEach(function (campo) {
+      if (typeof f[campo] === "string") formulario[campo] = f[campo];
+    });
+    if (!MODOS[formulario.modo] || (formulario.modo === "envio" && !negocio.envio)) formulario.modo = "";
   }
 
   // Trae el pedido guardado. Lo que ya no se puede pedir (terminó la oferta, se agotó o se borró) se saca
@@ -1156,6 +1171,8 @@
     var g = null;
     try { g = JSON.parse(localStorage.getItem(claveGuardado)); } catch (e) { /* modo privado o dato roto */ }
     if (!g || !g.pedido || Date.now() - g.t > HORAS_PEDIDO * 3600000) return [];
+    leerFormulario(g.formulario);
+    enviado = !!g.enviado && g.pedido.length > 0;
     var quitados = [];
     var lista = [];
     g.pedido.forEach(function (l) {
@@ -1236,6 +1253,7 @@
     var antes = copiaPedido();
     l.cantidad += delta;
     if (l.cantidad <= 0) pedido.splice(i, 1);
+    if (!pedido.length) enviado = false;
     guardarPedido();
     actualizarPedido();
     if (!pedido.length) cerrarHoja();
@@ -1247,7 +1265,8 @@
   function copiaPedido() {
     return {
       lineas: pedido.map(function (l) { return { id: l.id, variante: l.variante, cantidad: l.cantidad }; }),
-      aclaraciones: formulario.aclaraciones
+      aclaraciones: formulario.aclaraciones,
+      enviado: enviado
     };
   }
 
@@ -1255,6 +1274,7 @@
     var antes = copiaPedido();
     pedido = [];
     formulario.aclaraciones = ""; // eran de ese pedido
+    enviado = false;
     guardarPedido();
     actualizarPedido();
     cerrarHoja();
@@ -1273,6 +1293,7 @@
     if (!paraDeshacer) return;
     pedido = paraDeshacer.lineas.filter(function (l) { return sePuedePedir(items[l.id]); });
     formulario.aclaraciones = paraDeshacer.aclaraciones;
+    enviado = paraDeshacer.enviado;
     guardarPedido();
     actualizarPedido();
     refrescarPedido();
@@ -1555,6 +1576,10 @@
     return '<div class="hoja-cabeza"><h2 id="hoja-titulo">Mi pedido</h2>' +
         '<button class="hoja-cerrar" type="button" data-cerrar="1" aria-label="Cerrar">' + ICONO.cerrar + "</button></div>" +
       '<div class="hoja-cuerpo">' +
+        (whatsapp && enviado
+          ? '<div class="ya-enviado"><strong>¿Ya mandaste este pedido?</strong>' +
+              '<div><button type="button" data-enviado="si">Sí, empezar otro</button><button type="button" data-enviado="no">Todavía no</button></div></div>'
+          : "") +
         '<ul class="lineas">' +
           pedido.map(function (l, i) {
             var it = items[l.id];
@@ -1762,6 +1787,9 @@
       if (falta) {
         e.preventDefault();
         mostrarFalta(falta);
+      } else {
+        enviado = true; // al volver de WhatsApp se le pregunta si lo mandó
+        guardarPedido();
       }
       return;
     }
@@ -1799,6 +1827,15 @@
       vaciarPedido("Vaciaste tu pedido");
       return;
     }
+    if ((el = t.closest("[data-enviado]"))) {
+      if (el.getAttribute("data-enviado") === "si") vaciarPedido("Listo, podés armar otro pedido");
+      else {
+        enviado = false;
+        guardarPedido();
+        refrescarPedido();
+      }
+      return;
+    }
     if (t.closest("[data-deshacer]")) { deshacer(); return; }
 
     if (t.closest("[data-mostrar-mozo]")) { abrirMozo(); return; }
@@ -1810,6 +1847,7 @@
 
     if ((el = t.closest("[data-modo]"))) {
       formulario.modo = el.getAttribute("data-modo");
+      guardarPedido();
       refrescarPedido();
       return;
     }
@@ -1865,6 +1903,7 @@
       if (campo === "direccion" && e.target.value.trim() && $("falta-direccion")) $("falta-direccion").hidden = true;
       var enlace = $("enviar-whatsapp");
       if (enlace) enlace.href = enlaceWhatsApp(mensajeWhatsApp());
+      guardarPedido();
     }
   });
 

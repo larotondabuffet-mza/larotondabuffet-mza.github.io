@@ -947,6 +947,11 @@ span.encuadre > .relleno { display: none; }
 
 /* Mi pedido */
 .lineas { list-style: none; margin: 4px 0 0; padding: 0; }
+.ya-enviado { margin: 4px 0 8px; padding: 12px 14px; border-radius: 14px; background: #E3F3E4; color: #1E5E25; text-align: center; }
+.ya-enviado strong { font-size: 16px; }
+.ya-enviado div { display: flex; gap: 8px; margin-top: 8px; }
+.ya-enviado button { flex: 1; min-height: 44px; padding: 0 8px; border: 1.5px solid #1E5E25; border-radius: 12px; background: #FFF; color: #1E5E25; font-weight: 800; font-size: 14.5px; }
+.ya-enviado button:first-child { background: #1E5E25; color: #FFF; }
 .linea { display: flex; align-items: center; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--borde); }
 .linea-foto { position: relative; flex: none; width: 58px; height: 58px; border-radius: 12px; overflow: hidden; background: var(--foto-fondo); }
 .linea-foto .sin-foto { font-size: 26px; }
