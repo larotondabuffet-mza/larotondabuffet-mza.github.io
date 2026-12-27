@@ -298,6 +298,24 @@ a.dato span { text-decoration: underline; text-decoration-color: rgba(252, 233, 
 .seccion-ofertas h2 { color: var(--rojo); }
 .deslizar { margin-left: auto; color: var(--suave); font-size: 13px; font-weight: 700; white-space: nowrap; }
 .deslizar::after { content: " →"; }
+/* En la compu (con mouse), flechas en vez de "Deslizá". */
+.flechas { display: none; gap: 8px; margin-left: auto; align-self: center; }
+.flechas button {
+  width: 40px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 1.5px solid var(--borde);
+  border-radius: 50%;
+  background: var(--tarjeta);
+  color: var(--marron);
+}
+.flechas button:disabled { opacity: 0.35; cursor: default; }
+@media (hover: hover) and (pointer: fine) {
+  .deslizar { display: none; }
+  .flechas { display: flex; }
+}
 .sin-resultados { padding: 40px 12px; text-align: center; color: var(--suave); font-weight: 700; }
 
 /* ---------- Ofertas (fila que se desliza) ---------- */
@@ -917,6 +935,12 @@ span.encuadre > .relleno { display: none; }
 .sug-precio { margin-top: 2px; font-size: 17px; }
 .sug .mas { top: 86px; right: 6px; bottom: auto; width: 36px; height: 36px; }
 .sug .mas svg { width: 19px; height: 19px; }
+
+/* En la compu entran las cuatro sugerencias sin tener que deslizar. */
+@media (min-width: 640px) {
+  .sug { width: 123px; }
+  .sug .mas { top: 81px; }
+}
 
 /* Mi pedido */
 .lineas { list-style: none; margin: 4px 0 0; padding: 0; }

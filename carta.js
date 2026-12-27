@@ -57,6 +57,8 @@
     menos: svg('<path d="M5 12h14"' + LINEA + ' stroke-width="2.6"/>'),
     tacho: svg('<path d="M4 7h16M9.5 7V4.5h5V7M6.5 7l1 13h9l1-13"' + LINEA + "/>"),
     cerrar: svg('<path d="M6 6l12 12M18 6 6 18"' + LINEA + ' stroke-width="2.4"/>'),
+    izquierda: svg('<path d="M15 5l-7 7 7 7"' + LINEA + ' stroke-width="2.6"/>'),
+    derecha: svg('<path d="M9 5l7 7-7 7"' + LINEA + ' stroke-width="2.6"/>'),
     reloj: svg('<circle cx="12" cy="12" r="8.5"' + LINEA + '/><path d="M12 7.5V12l3 2"' + LINEA + "/>"),
     ubicacion: svg('<path d="M12 21s-6.5-6.1-6.5-11a6.5 6.5 0 0 1 13 0c0 4.9-6.5 11-6.5 11z"' + LINEA + '/><circle cx="12" cy="10" r="2.3" fill="currentColor"/>'),
     tarjeta: svg('<rect x="3" y="5.5" width="18" height="13" rx="2.5"' + LINEA + '/><path d="M3 10h18"' + LINEA + "/>"),
@@ -959,7 +961,9 @@
     if (ofertas.length) {
       html += '<section class="seccion seccion-ofertas" id="ofertas">' +
         '<div class="seccion-cabeza"><h2><span class="seccion-emoji" aria-hidden="true">🔥</span>Ofertas</h2>' +
-          (ofertas.length > 1 ? '<span class="deslizar">Deslizá para ver más</span>' : "") + "</div>" +
+          (ofertas.length > 1 ? '<span class="deslizar">Deslizá para ver más</span>' +
+            '<span class="flechas"><button type="button" data-mover="-1" aria-label="Ofertas anteriores">' + ICONO.izquierda + "</button>" +
+            '<button type="button" data-mover="1" aria-label="Más ofertas">' + ICONO.derecha + "</button></span>" : "") + "</div>" +
         '<div class="carrusel' + (ofertas.length === 1 ? " carrusel-uno" : "") + '">' + ofertas.map(tarjetaOferta).join("") + "</div>" +
       "</section>";
     }
@@ -975,9 +979,30 @@
     }).join("");
     html += '<p class="sin-resultados" id="sin-resultados" hidden></p>';
     carta.innerHTML = html;
+    var fila = carta.querySelector(".carrusel");
+    if (fila) fila.addEventListener("scroll", marcarFlechas, { passive: true });
+    marcarFlechas();
     if (campoBuscar.value) filtrar(campoBuscar.value);
     vigilarFotos();
     activarSeguimiento();
+  }
+
+  // Flechas para pasar las ofertas en la compu (con mouse no hay forma de deslizar).
+  function marcarFlechas() {
+    var fila = carta.querySelector(".carrusel");
+    if (!fila) return;
+    cadaUno(carta.querySelectorAll("[data-mover]"), function (b) {
+      b.disabled = b.getAttribute("data-mover") === "1"
+        ? fila.scrollLeft + fila.clientWidth >= fila.scrollWidth - 4
+        : fila.scrollLeft <= 4;
+    });
+  }
+  window.addEventListener("resize", marcarFlechas);
+
+  function moverOfertas(sentido) {
+    var fila = carta.querySelector(".carrusel");
+    var paso = fila.firstElementChild.offsetWidth + 12;
+    fila.scrollBy({ left: sentido * paso * Math.max(1, Math.floor(fila.clientWidth / paso)), behavior: "smooth" });
   }
 
   function dibujarPie() {
@@ -1103,8 +1128,7 @@
         a.hidden = !ok;
         if (ok) visibles++;
       });
-      var deslizar = s.querySelector(".deslizar");
-      if (deslizar) deslizar.hidden = buscando;
+      cadaUno(s.querySelectorAll(".deslizar, .flechas"), function (e) { e.hidden = buscando; });
       s.hidden = visibles === 0;
       total += visibles;
     });
@@ -1760,6 +1784,7 @@
       return;
     }
 
+    if ((el = t.closest("[data-mover]"))) { moverOfertas(Number(el.getAttribute("data-mover"))); return; }
     if ((el = t.closest("[data-ir]"))) { irA(el.getAttribute("data-ir")); return; }
     if (t.closest("[data-compartir]")) { compartir(); return; }
   });
