@@ -688,6 +688,9 @@ span.encuadre > .relleno { display: none; }
 .aviso-flotante.visible { opacity: 1; transform: translate(-50%, 0); }
 /* Avisos importantes (algo se sacó del pedido): enteros, en los renglones que hagan falta. */
 .aviso-flotante.largo { display: block; -webkit-line-clamp: none; }
+/* "Sacaste … · Deshacer" */
+.aviso-flotante.con-boton { display: flex; align-items: center; gap: 6px; padding: 4px 6px 4px 18px; text-align: left; pointer-events: auto; }
+.aviso-flotante button { flex: none; min-height: 44px; padding: 0 12px; border: 0; background: none; color: var(--amarillo); font-weight: 800; font-size: 15px; }
 /* Con una ventana abierta, el aviso va arriba para no tapar los botones. */
 .sin-scroll .aviso-flotante { top: calc(14px + env(safe-area-inset-top)); bottom: auto; transform: translate(-50%, -16px); }
 .sin-scroll .aviso-flotante.visible { transform: translate(-50%, 0); }

@@ -1233,12 +1233,50 @@
   function cambiarLinea(i, delta) {
     var l = pedido[i];
     if (!l) return;
+    var antes = copiaPedido();
     l.cantidad += delta;
     if (l.cantidad <= 0) pedido.splice(i, 1);
     guardarPedido();
     actualizarPedido();
     if (!pedido.length) cerrarHoja();
     else refrescarPedido();
+    if (l.cantidad <= 0) avisarDeshacer("Sacaste " + items[l.id].nombre, antes);
+  }
+
+  // Sacar algo o vaciar el pedido no pregunta nada: se hace, y durante unos segundos se puede deshacer.
+  function copiaPedido() {
+    return {
+      lineas: pedido.map(function (l) { return { id: l.id, variante: l.variante, cantidad: l.cantidad }; }),
+      aclaraciones: formulario.aclaraciones
+    };
+  }
+
+  function vaciarPedido(texto) {
+    var antes = copiaPedido();
+    pedido = [];
+    formulario.aclaraciones = ""; // eran de ese pedido
+    guardarPedido();
+    actualizarPedido();
+    cerrarHoja();
+    avisarDeshacer(texto, antes);
+  }
+
+  var paraDeshacer = null;
+  function avisarDeshacer(texto, antes) {
+    avisar(texto, 6000);
+    paraDeshacer = antes;
+    avisoFlotante.innerHTML = "<span>" + esc(texto) + '</span><button type="button" data-deshacer="1">Deshacer</button>';
+    avisoFlotante.className = "aviso-flotante visible con-boton";
+  }
+
+  function deshacer() {
+    if (!paraDeshacer) return;
+    pedido = paraDeshacer.lineas.filter(function (l) { return sePuedePedir(items[l.id]); });
+    formulario.aclaraciones = paraDeshacer.aclaraciones;
+    guardarPedido();
+    actualizarPedido();
+    refrescarPedido();
+    ocultarAviso();
   }
 
   // Números en los botones "+" y la barra de abajo.
@@ -1626,6 +1664,7 @@
 
   var temporizadorAviso = null;
   function avisar(texto, duracion) {
+    paraDeshacer = null;
     avisoFlotante.textContent = texto;
     avisoFlotante.className = "aviso-flotante visible" + (duracion ? " largo" : "");
     clearTimeout(temporizadorAviso);
@@ -1635,6 +1674,7 @@
 
   function ocultarAviso() {
     clearTimeout(temporizadorAviso);
+    paraDeshacer = null;
     avisoFlotante.className = "aviso-flotante";
   }
 
@@ -1756,14 +1796,10 @@
     }
 
     if (t.closest("[data-vaciar]")) {
-      if (window.confirm("¿Vaciar el pedido?")) {
-        pedido = [];
-        guardarPedido();
-        actualizarPedido();
-        cerrarHoja();
-      }
+      vaciarPedido("Vaciaste tu pedido");
       return;
     }
+    if (t.closest("[data-deshacer]")) { deshacer(); return; }
 
     if (t.closest("[data-mostrar-mozo]")) { abrirMozo(); return; }
     if (t.closest("[data-volver-pedido]")) {
