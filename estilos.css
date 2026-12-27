@@ -317,6 +317,7 @@ a.dato span { text-decoration: underline; text-decoration-color: rgba(252, 233, 
   .flechas { display: flex; }
 }
 .sin-resultados { padding: 40px 12px; text-align: center; color: var(--suave); font-weight: 700; }
+.sin-resultados .pie-boton { margin: 18px auto 0; padding: 0 22px; background: var(--tarjeta); }
 
 /* ---------- Ofertas (fila que se desliza) ---------- */
 .carrusel {

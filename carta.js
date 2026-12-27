@@ -982,7 +982,7 @@
         }).join("") + "</div>" +
       "</section>";
     }).join("");
-    html += '<p class="sin-resultados" id="sin-resultados" hidden></p>';
+    html += '<div class="sin-resultados" id="sin-resultados" role="status" hidden></div>';
     carta.innerHTML = html;
     var fila = carta.querySelector(".carrusel");
     if (fila) fila.addEventListener("scroll", marcarFlechas, { passive: true });
@@ -1140,7 +1140,8 @@
     var sin = $("sin-resultados");
     if (sin) {
       sin.hidden = !(palabras.length && total === 0);
-      sin.textContent = "No encontramos “" + String(texto).trim() + "”. Probá con otra palabra.";
+      sin.innerHTML = "No encontramos “" + esc(String(texto).trim()) + "”. Probá con otra palabra." +
+        '<button class="pie-boton" type="button" data-toda="1">Ver toda la carta</button>';
     }
     return total;
   }
@@ -1858,6 +1859,7 @@
       return;
     }
 
+    if (t.closest("[data-toda]")) { cerrarBuscador(); return; }
     if ((el = t.closest("[data-mover]"))) { moverOfertas(Number(el.getAttribute("data-mover"))); return; }
     if ((el = t.closest("[data-ir]"))) { irA(el.getAttribute("data-ir")); return; }
     if (t.closest("[data-compartir]")) { compartir(); return; }
@@ -1921,6 +1923,7 @@
   });
   campoBuscar.addEventListener("keydown", function (e) {
     if (e.key === "Escape") cerrarBuscador();
+    if (e.key === "Enter") campoBuscar.blur(); // esconde el teclado, que tapa los resultados
   });
 
   document.addEventListener("keydown", function (e) {
