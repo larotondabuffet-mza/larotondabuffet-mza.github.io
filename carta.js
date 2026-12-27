@@ -592,6 +592,23 @@
     document.documentElement.style.setProperty("--tamano-titulos", px ? px + "px" : "");
   }
 
+  // Si el producto y sus opciones repiten el mismo nombre ("Hamburguesa - Simple" con las opciones
+  // "Hamburguesa - Simple" y "Hamburguesa - Doble"), devuelve la parte repetida ("Hamburguesa").
+  // Sin esto, al pedir la doble salía "Hamburguesa - Simple (Hamburguesa - Doble)": la cocina no sabía cuál hacer.
+  function nombreRepetido(nombre, variantes) {
+    var corte = nombre.lastIndexOf(" - ");
+    return [nombre, corte > 0 ? nombre.slice(0, corte) : ""].filter(function (base) {
+      return base && variantes.length && variantes.every(function (v) {
+        return v.nombre.toLowerCase().indexOf(base.toLowerCase() + " - ") === 0 && v.nombre.slice(base.length + 3).trim();
+      });
+    })[0] || "";
+  }
+
+  // Cómo se muestra una opción: "Doble" en vez de "Hamburguesa - Doble".
+  function opcionCorta(it, nombreVariante) {
+    return it.repetido && nombreVariante ? nombreVariante.slice(it.repetido.length + 3).trim() : nombreVariante;
+  }
+
   // Arma la lista de cosas que se pueden ver y pedir.
   function preparar() {
     negocio = datos.negocio || {};
@@ -642,6 +659,9 @@
           validez: ""
         };
         it.buscar = textoBusqueda(it, c.nombre);
+        it.cargado = it.nombre; // tal cual está en el editor (para el panel de visitas)
+        it.repetido = nombreRepetido(it.nombre, it.variantes);
+        if (it.repetido) it.nombre = it.repetido;
         items[it.id] = it;
         return it;
       });
@@ -1154,9 +1174,9 @@
     if (linea) linea.cantidad = Math.min(99, linea.cantidad + cantidad);
     else pedido.push({ id: id, variante: variante, cantidad: cantidad });
     guardarPedido();
-    contar("agregó/" + it.nombre + (variante ? " (" + variante + ")" : ""));
+    contar("agregó/" + (it.cargado || it.nombre) + (variante ? " (" + variante + ")" : ""));
     actualizarPedido();
-    avisar("Agregaste " + (cantidad > 1 ? cantidad + " × " : "") + it.nombre + (variante ? " (" + variante + ")" : ""));
+    avisar("Agregaste " + (cantidad > 1 ? cantidad + " × " : "") + it.nombre + (variante ? " (" + opcionCorta(it, variante) + ")" : ""));
     barraPedido.className = "barra-pedido";
     void barraPedido.offsetWidth; // reinicia la animación
     barraPedido.className = "barra-pedido rebote";
@@ -1311,7 +1331,7 @@
       desdePedido = true;
       try { history.pushState({ hoja: true, encima: true }, ""); } catch (e) { /* sin historial */ }
     }
-    contar("vio/" + it.nombre);
+    contar("vio/" + (it.cargado || it.nombre));
     seleccion = { id: id, variante: 0, cantidad: 1 };
     var conFotos = opcionesConFoto(it);
     var fotoGrande = it.foto || !it.variantes.length ? it : fotoDeOpcion(it, it.variantes[0].nombre);
@@ -1329,7 +1349,7 @@
               return '<label class="opcion' + (i === 0 ? " elegida" : "") + '">' +
                 '<input type="radio" name="variante" value="' + i + '"' + (i === 0 ? " checked" : "") + ">" +
                 (conFotos ? '<span class="opcion-foto">' + fotoHTML(fotoDeOpcion(it, v.nombre), 120, 120, false) + "</span>" : "") +
-                '<span class="opcion-nombre">' + esc(v.nombre) + "</span>" +
+                '<span class="opcion-nombre">' + esc(opcionCorta(it, v.nombre)) + "</span>" +
                 '<span class="opcion-precio">' + precioHTML(v.precio) + "</span>" +
               "</label>";
             }).join("") + "</fieldset>"
@@ -1397,7 +1417,7 @@
       "",
       pedido.map(function (l) {
         var it = items[l.id];
-        return "• " + l.cantidad + " × " + it.nombre + (l.variante ? " (" + l.variante + ")" : "") + " — " + pesos(precioLinea(l) * l.cantidad);
+        return "• " + l.cantidad + " × " + it.nombre + (l.variante ? " (" + opcionCorta(it, l.variante) + ")" : "") + " — " + pesos(precioLinea(l) * l.cantidad);
       }).join("\n"),
       "",
       "*Total: " + pesos(totalPedido()) + "*"
@@ -1456,7 +1476,7 @@
             return '<li class="linea">' +
               '<span class="linea-foto">' + fotoHTML(fotoDeOpcion(it, l.variante), 120, 120, false) + "</span>" +
               '<span class="linea-texto"><strong>' + esc(it.nombre) + "</strong>" +
-                (l.variante ? "<small>" + esc(l.variante) + "</small>" : "") +
+                (l.variante ? "<small>" + esc(opcionCorta(it, l.variante)) + "</small>" : "") +
                 '<span class="linea-precio">' + pesos(precioLinea(l) * l.cantidad) + "</span>" +
               "</span>" +
               '<span class="cantidad cantidad-chica">' +
@@ -1520,7 +1540,7 @@
       '<div class="mozo">' +
         '<p class="mozo-titulo" id="hoja-titulo">' + esc(negocio.nombre || "Pedido") + "</p>" +
         "<ul>" + pedido.map(function (l) {
-          return "<li><b>" + l.cantidad + " ×</b> " + esc(items[l.id].nombre) + (l.variante ? " <small>(" + esc(l.variante) + ")</small>" : "") + "</li>";
+          return "<li><b>" + l.cantidad + " ×</b> " + esc(items[l.id].nombre) + (l.variante ? " <small>(" + esc(opcionCorta(items[l.id], l.variante)) + ")</small>" : "") + "</li>";
         }).join("") + "</ul>" +
         (formulario.modo && MODOS[formulario.modo] ? '<p class="mozo-modo">' + esc(MODOS[formulario.modo] + (mesa() ? " · " + mesa() : "")) + "</p>" : "") +
         (formulario.nombre.trim() ? '<p class="mozo-nombre">A nombre de <b>' + esc(formulario.nombre.trim()) + "</b></p>" : "") +
