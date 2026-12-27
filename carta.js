@@ -1030,6 +1030,7 @@
     marcarPildora(pildoras.firstElementChild);
     if (!("IntersectionObserver" in window)) return;
     observador = new IntersectionObserver(function (entradas) {
+      if (yendo) return;
       entradas.forEach(function (en) {
         if (en.isIntersecting) marcarPildora(pildoras.querySelector('[data-ir="' + en.target.id + '"]'));
       });
@@ -1037,7 +1038,29 @@
     cadaUno(carta.querySelectorAll(".seccion"), function (s) { observador.observe(s); });
   }
 
+  // Al tocar una categoría la carta baja sola: mientras baja, la pastilla tocada queda fija
+  // (antes se iban prendiendo una por una todas las del camino). Se suelta al llegar o si el cliente mueve la carta.
+  var yendo = null;
+  function soltarViaje() {
+    clearTimeout(yendo);
+    yendo = null;
+  }
+  window.addEventListener("scroll", function () {
+    if (!yendo) return;
+    clearTimeout(yendo);
+    yendo = setTimeout(soltarViaje, 160);
+  }, { passive: true });
+  ["touchmove", "wheel"].forEach(function (gesto) {
+    window.addEventListener(gesto, function () {
+      if (!yendo) return;
+      soltarViaje();
+      if (observador) cadaUno(carta.querySelectorAll(".seccion"), function (s) { observador.unobserve(s); observador.observe(s); });
+    }, { passive: true });
+  });
+
   function irA(id) {
+    soltarViaje();
+    yendo = setTimeout(soltarViaje, 500);
     if (campoBuscar.value) cerrarBuscador();
     var seccion = $(id);
     if (seccion) seccion.scrollIntoView({ block: "start" });
