@@ -52,13 +52,7 @@
       "descripcion": "Vaso de 500cc, Frutas, Leche y Azucar (se puede pedir con edulcorante tambien)",
       "precio": 3900,
       "precio_anterior": 7800,
-      "foto": "fotos/2x1-en-licuados-2.webp",
-      "foto_ajuste": {
-        "zoom": 0.74,
-        "x": 50,
-        "y": 50,
-        "proporcion": 1.1511
-      },
+      "foto": "fotos/licuado-de-fruta-leche-o-agua.webp",
       "etiqueta": "2x1"
     },
     {
@@ -124,25 +118,13 @@
           "nombre": "Capuchino Italiano",
           "descripcion": "Leche caliente con café y cremosa capa de espuma con cacao en polvo",
           "precio": 3800,
-          "foto": "fotos/capuchino-italiano.webp",
-          "foto_ajuste": {
-            "zoom": 0.67,
-            "x": 50,
-            "y": 50,
-            "proporcion": 0.6663
-          }
+          "foto": "fotos/capuchino-italiano-3.webp"
         },
         {
           "nombre": "Submarino",
           "descripcion": "Leche caliente con barra de chocolate para derretir.",
           "precio": 3500,
-          "foto": "fotos/submarino.jpg",
-          "foto_ajuste": {
-            "zoom": 0.93,
-            "x": 53.8,
-            "y": 36.9,
-            "proporcion": 0.75
-          }
+          "foto": "fotos/submarino-3.webp"
         }
       ]
     },
@@ -230,7 +212,7 @@
         {
           "nombre": "Milanesa Napolitana - Al Plato",
           "precio": 11500,
-          "foto": "fotos/milanesa-napolitana-al-plato-2.jpg"
+          "foto": "fotos/milanesa-napolitana-al-plato.webp"
         },
         {
           "nombre": "Lomo 30Cm Completo - Pan Arabe",
@@ -303,7 +285,7 @@
           "nombre": "Tortita Raspada",
           "descripcion": "Torta Raspada con manteca recien horneada.",
           "precio": 400,
-          "foto": "fotos/tortita-raspada-2.jpg"
+          "foto": "fotos/tortita-raspada.webp"
         },
         {
           "nombre": "Omelet",
@@ -387,7 +369,7 @@
         },
         {
           "nombre": "levite rosada",
-          "foto": "fotos/levite-rosada.jpg"
+          "foto": "fotos/levite-rosada.webp"
         }
       ]
     }
