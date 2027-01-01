@@ -22,7 +22,10 @@
 
 *, *::before, *::after { box-sizing: border-box; }
 
-html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; touch-action: pan-x pan-y; } /* sin zoom: ni con dos dedos ni con doble toque */
+html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+/* Sin zoom: ni con dos dedos ni con doble toque. Va en todo y no solo en "html", porque el iPhone
+   vuelve a permitir el zoom adentro de lo que se desliza (categorías, ofertas, la ventana del plato). */
+* { touch-action: pan-x pan-y; }
 html.sin-scroll, html.sin-scroll body { overflow: hidden; overscroll-behavior: none; }
 
 body {
@@ -888,7 +891,6 @@ span.encuadre > .relleno { display: none; }
 .cantidad button:disabled { opacity: 0.4; box-shadow: none; cursor: default; }
 .cantidad-chica button { width: 36px; height: 36px; }
 /* Botones que se ven chicos pero se tocan como uno de 44: el dedo acierta aunque caiga apenas al lado. */
-.cantidad-chica button, .hoja .mas { touch-action: manipulation; }
 .cantidad-chica button { position: relative; }
 .cantidad-chica button::after, .sug .mas::after, .hoja-cerrar::after { content: ""; position: absolute; top: -5px; right: -5px; bottom: -5px; left: -5px; border-radius: 50%; }
 .cantidad-chica svg { width: 18px; height: 18px; }

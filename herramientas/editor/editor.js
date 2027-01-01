@@ -27,6 +27,14 @@ let negocioAbierto = false;
 let porEnfocar = null; // producto u oferta recién agregado: se pone el cursor en su nombre
 const abiertos = new Set(); // productos y ofertas con todos los datos desplegados
 
+// Sin zoom: el iPhone no respeta "user-scalable=no" del index.html, así que se frena acá (y en editor.css).
+for (const gesto of ["gesturestart", "gesturechange", "gestureend"]) {
+  document.addEventListener(gesto, (e) => e.preventDefault());
+}
+document.addEventListener("touchmove", (e) => {
+  if (e.touches.length > 1 && e.cancelable) e.preventDefault();
+}, { passive: false });
+
 // ---------- Utilidades ----------
 
 // el("div", { class: "x", onclick: fn }, hijo1, hijo2…)

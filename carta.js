@@ -9,6 +9,9 @@
   document.addEventListener("gesturestart", sinZoom);
   document.addEventListener("gesturechange", sinZoom);
   document.addEventListener("gestureend", sinZoom);
+  document.addEventListener("touchmove", function (e) {
+    if (e.touches.length > 1 && e.cancelable) e.preventDefault();
+  }, { passive: false });
 
   var DIAS = ["dom", "lun", "mar", "mie", "jue", "vie", "sab"];
   var ORDEN_DIAS = ["lun", "mar", "mie", "jue", "vie", "sab", "dom"];
