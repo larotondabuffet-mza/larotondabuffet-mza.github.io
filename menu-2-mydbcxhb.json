@@ -1,0 +1,779 @@
+{
+  "negocio": {
+    "nombre": "La Rotonda Buffet",
+    "subtitulo": "Cafetería y Rotiseria · Comida Rapida",
+    "direccion": "Timoteo Gordillo 303 - Mendoza",
+    "horario": "Lunes a sábado de 7.00 a 23.00 h",
+    "whatsapp": "2612641587",
+    "instagram": "morficlub",
+    "portada": "fotos/portada.webp",
+    "logo": "fotos/logo-9.webp",
+    "pedidos_whatsapp": true,
+    "portada_ajuste": {
+      "zoom": 1.87,
+      "x": 45.2,
+      "y": 100,
+      "proporcion": 1.7766
+    },
+    "tipografia": "baloo",
+    "logo_ajuste": {
+      "zoom": 1.48,
+      "x": 50.1,
+      "y": 67.8,
+      "proporcion": 1
+    },
+    "pagos": "Efectivo - QR - Debito/Credito",
+    "horarios": [
+      {
+        "desde": "07:00",
+        "hasta": "23:00"
+      }
+    ],
+    "tamano_titulos": "muy-grande"
+  },
+  "actualizado": "2027-01-01",
+  "ofertas": [
+    {
+      "titulo": "Combo hamburguesas",
+      "descripcion": "2 hamburguesas simples con cheddar + Pepsi 1,5 L.",
+      "precio": 16500,
+      "etiqueta": "Combo"
+    },
+    {
+      "titulo": "Combo 4 panchos",
+      "descripcion": "4 panchos + Pepsi 1,5 L.",
+      "precio": 16500,
+      "etiqueta": "Combo"
+    },
+    {
+      "titulo": "Combo lomo 30 cm",
+      "descripcion": "1 lomo completo de 30 cm + Pepsi 1,5 L.",
+      "precio": 21500,
+      "etiqueta": "Combo"
+    },
+    {
+      "titulo": "Combo familiar",
+      "descripcion": "1 pizza especial + 12 empanadas de carne + Pepsi 1,5 L.",
+      "precio": 27000,
+      "etiqueta": "Combo"
+    },
+    {
+      "titulo": "Combo sánguches",
+      "descripcion": "2 sánguches completos + Pepsi 1,5 L.",
+      "precio": 21900,
+      "etiqueta": "Combo"
+    },
+    {
+      "titulo": "Combo 2 panchos",
+      "descripcion": "2 panchos + 2 vasos de gaseosa.",
+      "precio": 8500,
+      "etiqueta": "Combo"
+    },
+    {
+      "titulo": "Combo napolitanas",
+      "descripcion": "2 milanesas napolitanas + Pepsi 1,5 L.",
+      "precio": 24500,
+      "etiqueta": "Combo"
+    },
+    {
+      "titulo": "2 pizzas muzzarella",
+      "descripcion": "Llevate 2 pizzas de muzzarella.",
+      "precio": 18000,
+      "etiqueta": "Promo"
+    }
+  ],
+  "categorias": [
+    {
+      "id": "desayunos",
+      "nombre": "Desayunos y meriendas",
+      "emoji": "🥐",
+      "productos": [
+        {
+          "nombre": "Café grande + 2 tortitas o facturas",
+          "descripcion": "Café solo, con leche, cortado, manchado o lágrima. Elegí 2 tortitas, 2 facturas o una de cada una.",
+          "precio": 3500,
+          "etiqueta": "Más pedido",
+          "destacado": true
+        },
+        {
+          "nombre": "2 cafés grandes + tostado grande",
+          "descripcion": "Café solo, con leche, cortado, manchado o lágrima, con un tostado grande de jamón y queso para compartir.",
+          "precio": 9500,
+          "etiqueta": "Promo"
+        },
+        {
+          "nombre": "Café grande + tostado chico",
+          "descripcion": "Café solo, con leche, cortado, manchado o lágrima, con un tostado chico de jamón y queso.",
+          "precio": 5000,
+          "etiqueta": "Promo"
+        },
+        {
+          "nombre": "Licuado + tostado chico",
+          "descripcion": "Licuado de 2 frutas con un tostado chico de jamón y queso.",
+          "precio": 6000
+        },
+        {
+          "nombre": "Submarino + tostado chico",
+          "descripcion": "Leche caliente con barra de chocolate y un tostado chico de jamón y queso.",
+          "precio": 6000
+        },
+        {
+          "nombre": "Café para llevar + 2 tortitas",
+          "descripcion": "Vaso grande de 300 cc con 2 tortitas. Café solo, con leche, cortado, manchado o lágrima.",
+          "precio": 3500
+        },
+        {
+          "nombre": "Té + 2 tortitas",
+          "descripcion": "Té o mate cocido con 2 tortitas.",
+          "precio": 2500
+        }
+      ]
+    },
+    {
+      "id": "cafeteria",
+      "nombre": "Cafetería",
+      "emoji": "☕",
+      "productos": [
+        {
+          "nombre": "Café con leche",
+          "descripcion": "Café de grano recién molido con leche.",
+          "variantes": [
+            {
+              "nombre": "Taza mediana",
+              "precio": 2500
+            },
+            {
+              "nombre": "Taza grande",
+              "precio": 2800
+            },
+            {
+              "nombre": "Para llevar",
+              "precio": 2500
+            },
+            {
+              "nombre": "Para llevar grande (300 cc)",
+              "precio": 3000
+            }
+          ]
+        },
+        {
+          "nombre": "Café solo",
+          "descripcion": "Café de grano recién molido.",
+          "variantes": [
+            {
+              "nombre": "Taza mediana",
+              "precio": 2500
+            },
+            {
+              "nombre": "Taza grande",
+              "precio": 2800
+            },
+            {
+              "nombre": "Para llevar",
+              "precio": 2500
+            },
+            {
+              "nombre": "Para llevar grande (300 cc)",
+              "precio": 3000
+            }
+          ]
+        },
+        {
+          "nombre": "Cortado",
+          "descripcion": "Café de grano recién molido, cortado con un poco de leche.",
+          "variantes": [
+            {
+              "nombre": "Taza mediana",
+              "precio": 2500
+            },
+            {
+              "nombre": "Taza grande",
+              "precio": 2800
+            },
+            {
+              "nombre": "Para llevar",
+              "precio": 2500
+            },
+            {
+              "nombre": "Para llevar grande (300 cc)",
+              "precio": 3000
+            }
+          ]
+        },
+        {
+          "nombre": "Manchado",
+          "descripcion": "Leche con café de grano recién molido.",
+          "variantes": [
+            {
+              "nombre": "Taza mediana",
+              "precio": 2500
+            },
+            {
+              "nombre": "Taza grande",
+              "precio": 2800
+            },
+            {
+              "nombre": "Para llevar",
+              "precio": 2500
+            },
+            {
+              "nombre": "Para llevar grande (300 cc)",
+              "precio": 3000
+            }
+          ]
+        },
+        {
+          "nombre": "Lágrima",
+          "descripcion": "Leche caliente con apenas un toque de café.",
+          "variantes": [
+            {
+              "nombre": "Taza mediana",
+              "precio": 2500
+            },
+            {
+              "nombre": "Taza grande",
+              "precio": 2800
+            },
+            {
+              "nombre": "Para llevar",
+              "precio": 2500
+            },
+            {
+              "nombre": "Para llevar grande (300 cc)",
+              "precio": 3000
+            }
+          ]
+        },
+        {
+          "nombre": "Capuchino",
+          "descripcion": "Café, leche y chocolate. En taza o para llevar.",
+          "precio": 3000
+        },
+        {
+          "nombre": "Chocolatada",
+          "descripcion": "Leche con chocolate. En taza o para llevar.",
+          "precio": 3000
+        },
+        {
+          "nombre": "Submarino",
+          "descripcion": "Leche caliente con barra de chocolate para derretir.",
+          "precio": 3000
+        },
+        {
+          "nombre": "Té o mate cocido",
+          "descripcion": "En taza grande o para llevar.",
+          "precio": 2000
+        },
+        {
+          "nombre": "Licuado de frutas",
+          "descripcion": "Con 2 frutas.",
+          "precio": 3500
+        },
+        {
+          "nombre": "Agua caliente para el mate",
+          "descripcion": "Te cargamos el termo.",
+          "variantes": [
+            {
+              "nombre": "Termo chico (menos de 1 L)",
+              "precio": 1000
+            },
+            {
+              "nombre": "Termo grande (hasta 1,5 L)",
+              "precio": 1500
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "panaderia",
+      "nombre": "Panadería",
+      "emoji": "🥖",
+      "productos": [
+        {
+          "nombre": "Tortita",
+          "variantes": [
+            {
+              "nombre": "1 unidad",
+              "precio": 500
+            },
+            {
+              "nombre": "6 unidades",
+              "precio": 3000
+            }
+          ],
+          "etiqueta": "Más pedido"
+        },
+        {
+          "nombre": "Factura",
+          "variantes": [
+            {
+              "nombre": "1 unidad",
+              "precio": 600
+            },
+            {
+              "nombre": "6 unidades",
+              "precio": 3600
+            }
+          ]
+        },
+        {
+          "nombre": "Alfajor",
+          "descripcion": "De maicena, glaseado o de miel.",
+          "precio": 1200
+        },
+        {
+          "nombre": "Pastelito",
+          "precio": 1000
+        },
+        {
+          "nombre": "Tartita de chocolate",
+          "descripcion": "Con dulce de leche.",
+          "precio": 1200
+        },
+        {
+          "nombre": "Pastafrola",
+          "precio": 1200
+        },
+        {
+          "nombre": "Churro",
+          "precio": 800
+        },
+        {
+          "nombre": "Alfajor de chocolate",
+          "precio": 1300,
+          "disponible": false
+        },
+        {
+          "nombre": "Bola de fraile",
+          "precio": 1000,
+          "disponible": false
+        },
+        {
+          "nombre": "Dona",
+          "precio": 1000,
+          "disponible": false
+        }
+      ]
+    },
+    {
+      "id": "tostados",
+      "nombre": "Tostados y migas",
+      "emoji": "🥪",
+      "productos": [
+        {
+          "nombre": "Tostado de jamón y queso",
+          "descripcion": "En pan de miga, bien dorado.",
+          "variantes": [
+            {
+              "nombre": "Chico",
+              "precio": 4000
+            },
+            {
+              "nombre": "Grande",
+              "precio": 6000
+            }
+          ]
+        },
+        {
+          "nombre": "Sánguche de miga",
+          "descripcion": "De jamón y queso, con mayonesa.",
+          "variantes": [
+            {
+              "nombre": "Chico",
+              "precio": 3000
+            },
+            {
+              "nombre": "Grande",
+              "precio": 5000
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "hamburguesas",
+      "nombre": "Hamburguesas y panchos",
+      "emoji": "🍔",
+      "productos": [
+        {
+          "nombre": "Hamburguesa de la casa",
+          "descripcion": "Jamón, queso, huevo, lechuga y tomate.",
+          "variantes": [
+            {
+              "nombre": "Simple",
+              "precio": 8500
+            },
+            {
+              "nombre": "Doble carne",
+              "precio": 10500
+            }
+          ],
+          "destacado": true
+        },
+        {
+          "nombre": "Hamburguesa con cheddar",
+          "descripcion": "Medallón de carne y queso cheddar.",
+          "variantes": [
+            {
+              "nombre": "Simple",
+              "precio": 7500
+            },
+            {
+              "nombre": "Doble carne",
+              "precio": 10500
+            }
+          ]
+        },
+        {
+          "nombre": "Pancho",
+          "descripcion": "Con mayonesa, kétchup y mostaza. Con poncho lleva jamón y queso.",
+          "variantes": [
+            {
+              "nombre": "Simple",
+              "precio": 3500
+            },
+            {
+              "nombre": "Simple + vaso de gaseosa",
+              "precio": 4500
+            },
+            {
+              "nombre": "Con poncho",
+              "precio": 4500
+            },
+            {
+              "nombre": "Con poncho + vaso de gaseosa",
+              "precio": 5200
+            }
+          ],
+          "etiqueta": "Más pedido"
+        }
+      ]
+    },
+    {
+      "id": "lomos-y-sanguches",
+      "nombre": "Lomos y sánguches",
+      "emoji": "🥩",
+      "productos": [
+        {
+          "nombre": "Lomo completo",
+          "descripcion": "Jamón, queso, huevo, lechuga y tomate.",
+          "variantes": [
+            {
+              "nombre": "15 cm en pan francés",
+              "precio": 13900
+            },
+            {
+              "nombre": "30 cm en pan árabe",
+              "precio": 19900
+            }
+          ],
+          "destacado": true
+        },
+        {
+          "nombre": "Sánguche de milanesa",
+          "descripcion": "Simple: lechuga y tomate. Completo: además jamón, queso y huevo.",
+          "variantes": [
+            {
+              "nombre": "Simple",
+              "precio": 7900
+            },
+            {
+              "nombre": "Completo",
+              "precio": 10900
+            }
+          ]
+        },
+        {
+          "nombre": "Sánguche de pollo completo",
+          "descripcion": "Suprema de pollo, jamón, queso, huevo, lechuga y tomate.",
+          "precio": 8500
+        },
+        {
+          "nombre": "Choripán completo",
+          "descripcion": "Jamón, queso, lechuga, tomate y mayonesa, en pan francés.",
+          "precio": 7900
+        }
+      ]
+    },
+    {
+      "id": "pizzas-y-empanadas",
+      "nombre": "Pizzas y empanadas",
+      "emoji": "🍕",
+      "productos": [
+        {
+          "nombre": "Pizza muzzarella",
+          "descripcion": "Salsa de tomate y muzzarella.",
+          "precio": 9500
+        },
+        {
+          "nombre": "Pizza especial",
+          "descripcion": "Muzzarella, jamón, morrón y huevo.",
+          "precio": 13500
+        },
+        {
+          "nombre": "Empanadas de carne",
+          "variantes": [
+            {
+              "nombre": "6 unidades",
+              "precio": 7500
+            },
+            {
+              "nombre": "12 unidades",
+              "precio": 14500
+            }
+          ]
+        },
+        {
+          "nombre": "Empanadas de jamón y queso",
+          "variantes": [
+            {
+              "nombre": "6 unidades",
+              "precio": 8500
+            },
+            {
+              "nombre": "12 unidades",
+              "precio": 15500
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "al-plato",
+      "nombre": "Al plato",
+      "emoji": "🍽️",
+      "productos": [
+        {
+          "nombre": "Milanesa napolitana",
+          "descripcion": "Con salsa de tomate, jamón y queso. Acompañada con ensalada de lechuga, tomate y zanahoria.",
+          "precio": 11900
+        },
+        {
+          "nombre": "Milanesa a caballo",
+          "descripcion": "Con 2 huevos y ensalada de lechuga, tomate y zanahoria.",
+          "precio": 10900
+        },
+        {
+          "nombre": "Costeleta con guarnición",
+          "descripcion": "Con ensalada de lechuga, tomate y zanahoria.",
+          "precio": 10500
+        },
+        {
+          "nombre": "Omelet",
+          "descripcion": "De 2 huevos con jamón y queso, acompañado con ensalada.",
+          "precio": 4500
+        }
+      ]
+    },
+    {
+      "id": "postres-y-helados",
+      "nombre": "Postres y helados",
+      "emoji": "🍰",
+      "productos": [
+        {
+          "nombre": "Chocotorta",
+          "precio": 4000
+        },
+        {
+          "nombre": "Cheesecake",
+          "precio": 4000
+        },
+        {
+          "nombre": "Flan",
+          "precio": 4000
+        },
+        {
+          "nombre": "Ensalada de frutas",
+          "precio": 3900,
+          "etiqueta": "Nuevo"
+        },
+        {
+          "nombre": "Frutillas con crema",
+          "precio": 4300,
+          "etiqueta": "Nuevo"
+        },
+        {
+          "nombre": "Palito helado Grido",
+          "variantes": [
+            {
+              "nombre": "Frutal",
+              "precio": 800
+            },
+            {
+              "nombre": "Crema",
+              "precio": 1000
+            },
+            {
+              "nombre": "Bombón",
+              "precio": 1200
+            }
+          ],
+          "etiqueta": "Nuevo"
+        },
+        {
+          "nombre": "Almendrado Grido",
+          "variantes": [
+            {
+              "nombre": "1 unidad",
+              "precio": 1400
+            },
+            {
+              "nombre": "Caja x8",
+              "precio": 13000
+            }
+          ]
+        },
+        {
+          "nombre": "Casatta Grido",
+          "variantes": [
+            {
+              "nombre": "1 unidad",
+              "precio": 1400
+            },
+            {
+              "nombre": "Caja x8",
+              "precio": 13000
+            }
+          ]
+        },
+        {
+          "nombre": "Juguito congelado",
+          "precio": 300
+        }
+      ]
+    },
+    {
+      "id": "bebidas",
+      "nombre": "Bebidas",
+      "emoji": "🥤",
+      "productos": [
+        {
+          "nombre": "Coca-Cola",
+          "variantes": [
+            {
+              "nombre": "500 ml",
+              "precio": 2300
+            },
+            {
+              "nombre": "1 L",
+              "precio": 4200
+            },
+            {
+              "nombre": "1,25 L (vidrio)",
+              "precio": 4500
+            },
+            {
+              "nombre": "1,5 L",
+              "precio": 4900
+            }
+          ],
+          "etiqueta": "Más pedido"
+        },
+        {
+          "nombre": "Vaso de gaseosa (400 ml)",
+          "descripcion": "Pepsi o 7UP.",
+          "precio": 1000
+        },
+        {
+          "nombre": "Sprite",
+          "variantes": [
+            {
+              "nombre": "500 ml",
+              "precio": 2300
+            },
+            {
+              "nombre": "1,5 L",
+              "precio": 4900
+            }
+          ]
+        },
+        {
+          "nombre": "Fanta (500 ml)",
+          "precio": 2300
+        },
+        {
+          "nombre": "Pepsi",
+          "variantes": [
+            {
+              "nombre": "500 ml",
+              "precio": 2100
+            },
+            {
+              "nombre": "1,5 L",
+              "precio": 4100
+            }
+          ]
+        },
+        {
+          "nombre": "Levité",
+          "descripcion": "Sabor según stock.",
+          "variantes": [
+            {
+              "nombre": "500 ml",
+              "precio": 2000
+            },
+            {
+              "nombre": "1,5 L",
+              "precio": 3500
+            }
+          ]
+        },
+        {
+          "nombre": "Baggio Fresh (1,5 L)",
+          "descripcion": "Sabor según stock.",
+          "precio": 2500
+        },
+        {
+          "nombre": "Brío (1,5 L)",
+          "descripcion": "Sabor según stock.",
+          "precio": 2500
+        },
+        {
+          "nombre": "Agua Eco",
+          "variantes": [
+            {
+              "nombre": "500 ml",
+              "precio": 1700
+            },
+            {
+              "nombre": "1,5 L",
+              "precio": 2700
+            }
+          ]
+        },
+        {
+          "nombre": "Agua Villavicencio (1,5 L)",
+          "precio": 2700
+        },
+        {
+          "nombre": "Cerveza Quilmes (1 L)",
+          "precio": 4500
+        },
+        {
+          "nombre": "Baggio Fresh (500 ml)",
+          "precio": 1600,
+          "disponible": false
+        },
+        {
+          "nombre": "Hielo",
+          "variantes": [
+            {
+              "nombre": "Vaso",
+              "precio": 1500
+            },
+            {
+              "nombre": "Bolsa chica",
+              "precio": 2800
+            },
+            {
+              "nombre": "Bolsa grande",
+              "precio": 4500
+            }
+          ],
+          "disponible": false
+        }
+      ]
+    }
+  ]
+}
