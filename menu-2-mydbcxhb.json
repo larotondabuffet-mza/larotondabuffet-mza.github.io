@@ -100,6 +100,7 @@
           "nombre": "Café grande + 2 tortitas o facturas",
           "descripcion": "Café solo, con leche, cortado, manchado o lágrima. Elegí 2 tortitas, 2 facturas o una de cada una.",
           "precio": 3500,
+          "foto": "fotos/cafe-grande-2-tortitas-o-facturas.webp",
           "etiqueta": "Más pedido",
           "destacado": true
         },
@@ -107,18 +108,21 @@
           "nombre": "2 cafés grandes + tostado grande",
           "descripcion": "Café solo, con leche, cortado, manchado o lágrima, con un tostado grande de jamón y queso para compartir.",
           "precio": 9500,
+          "foto": "fotos/2-cafes-grandes-tostado-grande.webp",
           "etiqueta": "Promo"
         },
         {
           "nombre": "Café grande + tostado chico",
           "descripcion": "Café solo, con leche, cortado, manchado o lágrima, con un tostado chico de jamón y queso.",
           "precio": 5000,
+          "foto": "fotos/cafe-grande-tostado-chico.webp",
           "etiqueta": "Promo"
         },
         {
           "nombre": "Licuado + tostado chico",
           "descripcion": "Licuado de 2 frutas con un tostado chico de jamón y queso.",
-          "precio": 6000
+          "precio": 6000,
+          "foto": "fotos/licuado-tostado-chico.webp"
         },
         {
           "nombre": "Submarino + tostado chico",
@@ -381,7 +385,8 @@
               "nombre": "Grande",
               "precio": 6000
             }
-          ]
+          ],
+          "foto": "fotos/tostado-de-jamon-y-queso-2.webp"
         },
         {
           "nombre": "Sánguche de miga",
@@ -395,7 +400,8 @@
               "nombre": "Grande",
               "precio": 5000
             }
-          ]
+          ],
+          "foto": "fotos/sanguche-de-miga.webp"
         }
       ]
     },
@@ -500,12 +506,14 @@
         {
           "nombre": "Sánguche de pollo completo",
           "descripcion": "Suprema de pollo, jamón, queso, huevo, lechuga y tomate.",
-          "precio": 8500
+          "precio": 8500,
+          "foto": "fotos/sanguche-de-pollo-completo.webp"
         },
         {
           "nombre": "Choripán completo",
           "descripcion": "Jamón, queso, lechuga, tomate y mayonesa, en pan francés.",
-          "precio": 7900
+          "precio": 7900,
+          "foto": "fotos/choripan-completo.webp"
         }
       ]
     },
