@@ -424,16 +424,27 @@ function botonEditar(abierto, alternar) {
 
 const ZOOM_MAXIMO = 4;
 
+// Una sola forma para las fotos de toda la carta: 3:2 apaisada (carta.js, FORMA_FOTO, y estilos.css).
+// Apaisada: llena el recuadro. Parada o cuadrada: se ve entera, con los costados fundidos.
+const FORMA_FOTO = 1.5;
+const zoomEntera = (r) => (r < 1.2 ? r / FORMA_FOTO : 1);
+
+// Ajustes de antes de la forma única (sin "forma"): los alejados pasan a "entera"; los acercados quedan igual.
+function ajusteUnico(a) {
+  const minimo = zoomEntera(a.proporcion);
+  return { ...a, zoom: a.forma === FORMA_FOTO ? Math.max(minimo, a.zoom) : a.zoom < 1 ? minimo : a.zoom };
+}
+
 // Dónde se ve cada foto en la carta. La primera forma es la principal (la del recuadro grande).
+const FOTO_UNICA = (enLaCarta, alTocar) => () => [
+  { nombre: enLaCarta, proporcion: FORMA_FOTO, unica: true },
+  { nombre: alTocar, proporcion: 4 / 3, detalle: true },
+];
 const FORMAS = {
-  producto: (p) => [
-    p.destacado ? { nombre: "En la carta (recomendado)", proporcion: 16 / 9 } : { nombre: "En la carta", proporcion: 1 },
-    { nombre: "Al tocarlo", proporcion: 4 / 3, detalle: true },
-    p.precio_anterior != null ? { nombre: "En ofertas", proporcion: 16 / 10 } : null,
-  ].filter(Boolean),
-  oferta: () => [{ nombre: "En la carta", proporcion: 16 / 10 }, { nombre: "Al tocarla", proporcion: 4 / 3, detalle: true }],
-  sugerencia: () => [{ nombre: "En el pedido", proporcion: 1 }, { nombre: "Al tocarla", proporcion: 4 / 3, detalle: true }],
-  opcion: () => [{ nombre: "Al elegir esta opción", proporcion: 4 / 3 }, { nombre: "Chiquita, al lado del nombre", proporcion: 1 }],
+  producto: FOTO_UNICA("En toda la carta", "Al tocarlo"),
+  oferta: FOTO_UNICA("En toda la carta", "Al tocarla"),
+  sugerencia: FOTO_UNICA("En el pedido", "Al tocarla"),
+  opcion: FOTO_UNICA("En el pedido", "Al elegir esta opción"),
   portada: () => [{ nombre: "En el celular", proporcion: 390 / 230 }, { nombre: "En la computadora", proporcion: 1280 / 230 }],
   logo: () => [{ nombre: "Logo", proporcion: 1, redondo: true }],
 };
@@ -457,6 +468,7 @@ function aplicarAjuste(caja, a) {
   caja.style.setProperty("--x", a.x / 100);
   caja.style.setProperty("--y", a.y / 100);
   caja.classList.toggle("achicada", zoom < 1);
+  caja.classList.toggle("entera", caja.dataset.unica === "1" && zoom < 1);
   if (detalle && caja.parentNode) caja.parentNode.style.aspectRatio = proporcionDetalle(a.proporcion);
 }
 
@@ -471,6 +483,31 @@ function imagenEncuadrada(src, ajuste) {
   return caja;
 }
 
+// Lo que sigue a los costados de una foto parada: su orilla estirada (editor.css, .costado).
+const costados = (src) => ["costado", "costado derecha"].map((clase) => {
+  const i = el("i", { class: clase });
+  i.style.backgroundImage = `url("${urlFoto(src)}")`;
+  return i;
+});
+
+// Foto de un producto, oferta o sugerencia, igual que en la carta (forma única).
+// Sin acomodar, su forma se sabe recién cuando termina de cargar.
+function imagenUnica(src, ajuste) {
+  const a = ajusteValido(ajuste);
+  const img = el("img", { src: urlFoto(src), alt: "" });
+  const caja = el("span", { class: "encuadre" },
+    ...costados(src), img);
+  caja.dataset.unica = "1";
+  aplicarAjuste(caja, a ? ajusteUnico(a) : { zoom: 1, x: 50, y: 50, proporcion: FORMA_FOTO });
+  if (!a) {
+    img.addEventListener("load", () => {
+      const r = img.naturalWidth / img.naturalHeight;
+      if (r) aplicarAjuste(caja, { zoom: zoomEntera(r), x: 50, y: 50, proporcion: r });
+    });
+  }
+  return caja;
+}
+
 // Zoom con el que la foto entra entera en un recuadro de esa proporción.
 function zoomFotoEntera(proporcionFoto, proporcionMarco) {
   return Math.min(proporcionMarco / proporcionFoto, proporcionFoto / proporcionMarco);
@@ -482,15 +519,17 @@ function abrirEncuadre(obj, clave, formas) {
   const lista = formas();
   const principal = lista[0];
   const anterior = ajusteValido(obj[claveAjuste(clave)]);
-  const a = anterior ? { ...anterior } : { zoom: 1, x: 50, y: 50, proporcion: 1 };
+  const unica = !!principal.unica;
+  const a = !anterior ? { zoom: 1, x: 50, y: 50, proporcion: 1 } : unica ? ajusteUnico(anterior) : { ...anterior };
   let cargada = false;
 
   const cajas = [];
   const marco = (forma, grande) => {
     const caja = el("span", { class: "encuadre" },
-      el("img", { class: "relleno", src: urlFoto(src), alt: "" }),
+      forma.unica ? costados(src) : el("img", { class: "relleno", src: urlFoto(src), alt: "" }),
       el("img", { src: urlFoto(src), alt: "" }));
     if (forma.detalle && !grande) caja.dataset.detalle = "1";
+    if (forma.unica) caja.dataset.unica = "1";
     cajas.push(caja);
     return el("div", {
       class: "marco" + (grande ? " marco-principal" : "") + (forma.redondo ? " redondo" : ""),
@@ -507,7 +546,7 @@ function abrirEncuadre(obj, clave, formas) {
   principalMarco.tabIndex = 0;
   principalMarco.title = "Arrastrá para mover · ruedita para acercar o alejar";
 
-  const zoomMinimo = () => Math.min(0.5, zoomFotoEntera(a.proporcion, principal.proporcion) * 0.8);
+  const zoomMinimo = () => unica ? zoomEntera(a.proporcion) : Math.min(0.5, zoomFotoEntera(a.proporcion, principal.proporcion) * 0.8);
   const barra = el("input", { type: "range", class: "zoom-barra", min: 0.5, max: ZOOM_MAXIMO, step: 0.01, value: a.zoom, "aria-label": "Zoom" });
   const listo = el("button", { type: "button", class: "btn principal", disabled: true }, "Listo");
 
@@ -565,11 +604,15 @@ function abrirEncuadre(obj, clave, formas) {
   });
   barra.addEventListener("input", () => zoom(Number(barra.value)));
 
+  const verEntera = el("button", { type: "button", class: "btn secundario chico", onclick: () => { a.zoom = unica ? zoomEntera(a.proporcion) : zoomFotoEntera(a.proporcion, principal.proporcion); a.x = 50; a.y = 50; refrescar(); } }, "Ver la foto entera");
+
   // La proporción real de la foto se sabe recién cuando termina de cargar.
   const imgPrincipal = principalMarco.querySelector("img:not(.relleno)");
   const alCargar = () => {
     if (!imgPrincipal.naturalWidth) return;
     a.proporcion = Math.round((imgPrincipal.naturalWidth / imgPrincipal.naturalHeight) * 10000) / 10000;
+    if (unica && !anterior) a.zoom = zoomEntera(a.proporcion); // sin acomodar: como sale sola en la carta
+    verEntera.hidden = unica && a.proporcion >= 1.2; // una apaisada ya se ve entera (o casi) llenando el recuadro
     cargada = true;
     listo.disabled = false;
     refrescar();
@@ -581,14 +624,16 @@ function abrirEncuadre(obj, clave, formas) {
   const otras = lista.slice(1);
   const dialogo = el("dialog", { class: "dialogo dialogo-encuadre" },
     el("h2", {}, "Acomodar foto"),
-    el("p", { class: "ayuda" }, "Arrastrá la foto (con el dedo o el mouse) para moverla. Con la barra o los botones − y + la acercás o alejás. Si la alejás de más, en la carta el borde se rellena con la misma foto borrosa. Al tocar el producto, la foto grande se ve entera y sin bordes borrosos."),
+    el("p", { class: "ayuda" }, "Arrastrá la foto (con el dedo o el mouse) para moverla. Con la barra o los botones − y + la acercás o alejás. " + (unica
+      ? "El recuadro es el mismo en toda la carta: la acomodás una vez y queda bien en todos lados. Lo mejor es una foto apaisada (el celular acostado): llena el recuadro sola."
+      : "Si la alejás de más, el borde se rellena con la misma foto borrosa.")),
     figura(principal, principalMarco, true),
     el("div", { class: "zoom" },
       el("button", { type: "button", class: "icono", title: "Alejar", onclick: () => zoom(a.zoom / 1.15) }, "−"),
       barra,
       el("button", { type: "button", class: "icono", title: "Acercar", onclick: () => zoom(a.zoom * 1.15) }, "+")),
     el("div", { class: "zoom-atajos" },
-      el("button", { type: "button", class: "btn secundario chico", onclick: () => { a.zoom = zoomFotoEntera(a.proporcion, principal.proporcion); a.x = 50; a.y = 50; refrescar(); } }, "Ver la foto entera"),
+      verEntera,
       el("button", { type: "button", class: "btn secundario chico", onclick: () => { a.zoom = 1; a.x = 50; a.y = 50; refrescar(); } }, "Centrar y llenar")),
     otras.length
       ? el("div", { class: "otras-formas" },
@@ -604,7 +649,8 @@ function abrirEncuadre(obj, clave, formas) {
     const k = claveAjuste(clave);
     const redondo = (v, d) => Math.round(v * d) / d;
     const nuevo = { zoom: redondo(a.zoom, 1000), x: redondo(a.x, 10), y: redondo(a.y, 10), proporcion: a.proporcion };
-    if (Math.abs(nuevo.zoom - 1) < 0.005 && Math.abs(nuevo.x - 50) < 0.5 && Math.abs(nuevo.y - 50) < 0.5) delete obj[k];
+    if (unica) nuevo.forma = FORMA_FOTO;
+    if (Math.abs(nuevo.zoom - (unica ? zoomEntera(a.proporcion) : 1)) < 0.005 && Math.abs(nuevo.x - 50) < 0.5 && Math.abs(nuevo.y - 50) < 0.5) delete obj[k];
     else obj[k] = nuevo;
     if (JSON.stringify(obj[k] || null) !== JSON.stringify(anterior || null)) {
       marcar();
@@ -660,7 +706,7 @@ function bloqueFoto(obj, clave, nombreSugerido, alternativa, rotulo, formas) {
     ondragleave: () => vista.classList.remove("arrastrando"),
     ondrop: (e) => { e.preventDefault(); vista.classList.remove("arrastrando"); subir(e.dataTransfer.files[0]); },
     onclick: () => (obj[clave] ? acomodar() : archivo.click()),
-  }, obj[clave] ? imagenEncuadrada(obj[clave], obj[claveAjuste(clave)]) : el("span", {}, alternativa));
+  }, obj[clave] ? (forma.unica ? imagenUnica : imagenEncuadrada)(obj[clave], obj[claveAjuste(clave)]) : el("span", {}, alternativa));
 
   return el("div", { class: "foto" },
     el("span", { class: "rotulo" }, rotulo),
@@ -965,7 +1011,7 @@ function tarjetaOferta(o, i) {
   refrescarAhorro();
 
   const fila = el("div", { class: "fila" },
-    el("div", { class: "mini", onclick: alternar }, o.foto ? imagenEncuadrada(o.foto, o.foto_ajuste) : el("span", {}, "🔥")),
+    el("div", { class: "mini", onclick: alternar }, o.foto ? imagenUnica(o.foto, o.foto_ajuste) : el("span", {}, "🔥")),
     el("button", { type: "button", class: "nombre", onclick: alternar }, titulo, estado),
     campoPrecio(null, o, "precio", { alCambiar: refrescarAhorro }),
     interruptor(o.activa !== false, o.activa === false ? "Pausada" : "Activa", (on) => {
@@ -1045,7 +1091,7 @@ function tarjetaSugerencia(s, i) {
   const bajada = el("small", {}, agotado ? "Agotado: no se ofrece" : s.descripcion || "");
 
   const fila = el("div", { class: "fila" },
-    el("div", { class: "mini", onclick: alternar }, s.foto ? imagenEncuadrada(s.foto, s.foto_ajuste) : el("span", {}, "➕")),
+    el("div", { class: "mini", onclick: alternar }, s.foto ? imagenUnica(s.foto, s.foto_ajuste) : el("span", {}, "➕")),
     el("button", { type: "button", class: "nombre", onclick: alternar }, titulo, bajada),
     campoPrecio(null, s, "precio"),
     interruptor(!agotado, agotado ? "Agotado" : "En venta", (on) => {
@@ -1189,7 +1235,7 @@ function tarjetaProducto(c, ci, p, pi) {
       : campoPrecio(null, p, "precio", { alCambiar: () => dibujarMarcas() });
 
   const fila = el("div", { class: "fila" },
-    el("div", { class: "mini", onclick: alternar }, p.foto ? imagenEncuadrada(p.foto, p.foto_ajuste) : el("span", {}, c.emoji || "🍽️")),
+    el("div", { class: "mini", onclick: alternar }, p.foto ? imagenUnica(p.foto, p.foto_ajuste) : el("span", {}, c.emoji || "🍽️")),
     el("button", { type: "button", class: "nombre", onclick: alternar }, titulo, marcas, bajada),
     precio,
     interruptor(!agotado, agotado ? "Agotado" : "En venta", (on) => {
@@ -1357,7 +1403,7 @@ function abrirOrdenFotos(c) {
   function tarjetaDe(p, grupo) {
     if (!tarjetas.has(p)) {
       const t = el("div", { class: "orden-prod" },
-        el("span", { class: "orden-foto" }, p.foto ? imagenEncuadrada(p.foto, p.foto_ajuste) : el("span", { class: "orden-emoji" }, c.emoji || "🍽️")),
+        el("span", { class: "orden-foto" }, p.foto ? imagenUnica(p.foto, p.foto_ajuste) : el("span", { class: "orden-emoji" }, c.emoji || "🍽️")),
         el("span", { class: "orden-texto" }, el("b", {}, p.nombre), el("small", {}, precioCorto(p))));
       t._p = p;
       t._grupo = grupo;

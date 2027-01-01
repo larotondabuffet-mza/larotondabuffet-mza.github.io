@@ -358,6 +358,16 @@ a.dato span { text-decoration: underline; text-decoration-color: rgba(252, 233, 
   overflow: hidden;
 }
 .carrusel-uno .oferta { width: 100%; max-width: 520px; }
+/* En tablet y compu las ofertas miden lo mismo que los productos: entran 3 justas. */
+@media (min-width: 640px) {
+  .carrusel {
+    gap: 16px;
+    /* Las puntas de la fila se desvanecen: la sombra de las tarjetas ya no queda cortada con una raya. */
+    -webkit-mask-image: linear-gradient(to right, transparent, #000 12px, #000 calc(100% - 12px), transparent);
+    mask-image: linear-gradient(to right, transparent, #000 12px, #000 calc(100% - 12px), transparent);
+  }
+  .oferta, .carrusel-uno .oferta { width: calc((100% - 32px) / 3); max-width: none; }
+}
 .oferta-abrir, .prod-abrir, .sug-abrir {
   display: flex;
   flex-direction: column;
@@ -370,7 +380,8 @@ a.dato span { text-decoration: underline; text-decoration-color: rgba(252, 233, 
   color: inherit;
   text-align: left;
 }
-.oferta-foto { position: relative; display: block; aspect-ratio: 16 / 10; background: var(--foto-fondo); overflow: hidden; }
+/* Una sola forma de foto en toda la carta: 3:2 apaisada. Si se cambia, cambiarla también en carta.js y en el editor (FORMA_FOTO). */
+.oferta-foto, .prod-foto, .sug-foto { position: relative; display: block; aspect-ratio: 3 / 2; background: var(--foto-fondo); overflow: hidden; }
 .oferta-texto { display: flex; flex-direction: column; gap: 4px; flex: 1; padding: 12px 14px 14px; }
 .oferta-nombre {
   display: block;
@@ -401,7 +412,6 @@ a.dato span { text-decoration: underline; text-decoration-color: rgba(252, 233, 
   gap: 12px;
 }
 @media (min-width: 640px) { .grilla { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; } }
-@media (min-width: 900px) { .grilla { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
 
 .prod {
   position: relative;
@@ -413,7 +423,6 @@ a.dato span { text-decoration: underline; text-decoration-color: rgba(252, 233, 
   overflow: hidden;
 }
 .prod-abrir:active, .oferta-abrir:active { opacity: 0.85; }
-.prod-foto { position: relative; display: block; aspect-ratio: 1 / 1; background: var(--foto-fondo); overflow: hidden; }
 .prod-texto { display: flex; flex-direction: column; gap: 3px; flex: 1; padding: 10px 12px 12px; }
 .prod-nombre {
   display: block;
@@ -433,21 +442,28 @@ a.dato span { text-decoration: underline; text-decoration-color: rgba(252, 233, 
 }
 .prod-precio { margin-top: auto; min-height: 42px; padding: 6px 46px 0 0; font-size: 22px; }
 
-/* Recomendado: tarjeta grande de lado a lado */
-.prod-destacado { grid-column: 1 / -1; }
-.prod-destacado .prod-foto { aspect-ratio: 16 / 9; }
-.prod-destacado .prod-texto { padding: 14px 16px 16px; }
-.prod-destacado .prod-nombre { font-family: var(--letra-titulos); font-weight: 700; font-size: 22px; }
-.prod-destacado .prod-desc { font-size: 14.5px; -webkit-line-clamp: 3; }
-.prod-destacado .prod-precio { font-size: 28px; }
-@media (min-width: 640px) { .prod-destacado { grid-column: span 2; } }
+/* Recomendado: en el celular, tarjeta grande de lado a lado (misma forma de foto).
+   En tablet y compu mide igual que las demás, así las fotos de la fila quedan parejas. */
+@media (max-width: 639px) {
+  .prod-destacado { grid-column: 1 / -1; }
+  .prod-destacado .prod-texto { padding: 14px 16px 16px; }
+  .prod-destacado .prod-nombre { font-family: var(--letra-titulos); font-weight: 700; font-size: 22px; }
+  .prod-destacado .prod-desc { font-size: 14.5px; -webkit-line-clamp: 3; }
+  .prod-destacado .prod-precio { font-size: 28px; }
+}
+@media (min-width: 900px) {
+  .prod-texto { padding: 12px 14px 14px; }
+  .prod-nombre { font-size: 17px; }
+  .prod-desc { font-size: 14px; }
+  .prod-precio { font-size: 24px; }
+}
 
 /* Último producto de una cantidad impar (celular, 2 columnas): a lo ancho, con la foto al costado,
    así no queda un hueco vacío al lado. */
 @media (max-width: 639px) {
   .prod-solo { grid-column: 1 / -1; }
   .prod-solo .prod-abrir { flex-direction: row; }
-  .prod-solo .prod-foto { flex: none; width: 44%; }
+  .prod-solo .prod-foto { flex: none; width: calc(50% - 6px); }
   .prod-solo .prod-texto { padding: 12px 14px; }
   .prod-solo .prod-desc { -webkit-line-clamp: 3; }
 }
@@ -515,6 +531,30 @@ span.encuadre > .relleno { display: none; }
     object-fit: cover;
     filter: blur(14px) brightness(0.95);
     transform: scale(1.2);
+  }
+  /* Foto parada o cuadrada: se ve entera de alto y los costados siguen solos, sin corte a la vista. */
+  span.entera > .costado {
+    /* La orilla de la foto (1,5 %) estirada: sigue la mesa o el fondo, sin repetir la comida. La imagen la pone el JS al cargar la foto. */
+    --ancho: max(max(100cqw, 100cqh * var(--r)) * var(--z), 100cqh * var(--r));
+    position: absolute;
+    top: calc((100cqh - var(--ancho) / var(--r)) * var(--y));
+    left: -12px;
+    width: calc((100cqw - var(--ancho)) * var(--x) + var(--ancho) * 0.2 + 12px);
+    height: calc(var(--ancho) / var(--r));
+    background: 0 0 / 6667% 100% no-repeat;
+    filter: blur(5px);
+    transform: scaleY(1.1);
+  }
+  span.entera > .costado.derecha {
+    left: auto;
+    right: -12px;
+    width: calc((100cqw - var(--ancho)) * (1 - var(--x)) + var(--ancho) * 0.2 + 12px);
+    background-position: 100% 0;
+  }
+  span.entera > img:not(.relleno) {
+    --ancho: max(max(100cqw, 100cqh * var(--r)) * var(--z), 100cqh * var(--r));
+    -webkit-mask-image: linear-gradient(to right, transparent, #000 14%, #000 86%, transparent);
+    mask-image: linear-gradient(to right, transparent, #000 14%, #000 86%, transparent);
   }
 }
 
@@ -939,8 +979,8 @@ span.encuadre > .relleno { display: none; }
   scrollbar-width: none;
 }
 .sugerencias-fila::-webkit-scrollbar { display: none; }
-.sug { position: relative; flex: none; width: 128px; }
-.sug-foto { position: relative; display: block; aspect-ratio: 1 / 1; border-radius: 14px; overflow: hidden; background: var(--foto-fondo); }
+.sug { position: relative; flex: none; width: 144px; }
+.sug-foto { border-radius: 14px; }
 .sug-foto .sin-foto { font-size: 40px; }
 .sug-nombre {
   display: -webkit-box;
@@ -953,13 +993,13 @@ span.encuadre > .relleno { display: none; }
   line-height: 1.25;
 }
 .sug-precio { margin-top: 2px; font-size: 17px; }
-.sug .mas { top: 86px; right: 6px; bottom: auto; width: 36px; height: 36px; }
+.sug .mas { top: 54px; right: 6px; bottom: auto; width: 36px; height: 36px; }
 .sug .mas svg { width: 19px; height: 19px; }
 
 /* En la compu entran las cuatro sugerencias sin tener que deslizar. */
 @media (min-width: 640px) {
   .sug { width: 123px; }
-  .sug .mas { top: 81px; }
+  .sug .mas { top: 40px; }
 }
 
 /* Mi pedido */
@@ -1079,10 +1119,8 @@ span.encuadre > .relleno { display: none; }
 
 /* ---------- Celulares viejos sin "aspect-ratio" (iPhone con iOS 14 o anterior) ---------- */
 @supports not (aspect-ratio: 1 / 1) {
-  .prod-foto, .sug-foto { height: 0; padding-top: 100%; }
-  .prod-destacado .prod-foto { padding-top: 56.25%; }
-  @media (max-width: 639px) { .prod-solo .prod-foto { padding-top: 44%; } }
-  .oferta-foto { height: 0; padding-top: 62.5%; }
+  .prod-foto, .oferta-foto, .sug-foto { height: 0; padding-top: 66.667%; }
+  @media (max-width: 639px) { .prod-solo .prod-foto { padding-top: 33%; } }
   .hoja-foto { height: 0; padding-top: calc(100% / var(--hr, 1.3333)); }
 }
 

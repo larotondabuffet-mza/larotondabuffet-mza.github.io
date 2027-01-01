@@ -667,7 +667,31 @@ span.encuadre > img.relleno {
   filter: blur(14px) brightness(.95);
   transform: scale(1.2);
 }
-span.encuadre.achicada > img.relleno { display: block; }
+span.encuadre.achicada:not(.entera) > img.relleno { display: block; }
+/* Foto parada o cuadrada en la forma única: entera de alto y con los costados fundidos (igual que estilos.css). */
+span.encuadre.entera > .costado {
+  /* La orilla de la foto (1,5 %) estirada: sigue la mesa o el fondo, sin repetir la comida. La imagen la pone el JS al cargar la foto. */
+  --ancho: max(max(100cqw, 100cqh * var(--r)) * var(--z), 100cqh * var(--r));
+  position: absolute;
+  top: calc((100cqh - var(--ancho) / var(--r)) * var(--y));
+  left: -12px;
+  width: calc((100cqw - var(--ancho)) * var(--x) + var(--ancho) * 0.2 + 12px);
+  height: calc(var(--ancho) / var(--r));
+  background: 0 0 / 6667% 100% no-repeat;
+  filter: blur(5px);
+  transform: scaleY(1.1);
+}
+span.encuadre.entera > .costado.derecha {
+  left: auto;
+  right: -12px;
+  width: calc((100cqw - var(--ancho)) * (1 - var(--x)) + var(--ancho) * 0.2 + 12px);
+  background-position: 100% 0;
+}
+span.encuadre.entera > img:not(.relleno) {
+  --ancho: max(max(100cqw, 100cqh * var(--r)) * var(--z), 100cqh * var(--r));
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 14%, #000 86%, transparent);
+  mask-image: linear-gradient(to right, transparent, #000 14%, #000 86%, transparent);
+}
 
 .dialogo-encuadre { width: min(640px, 94vw); }
 .dialogo-encuadre .ayuda { margin-bottom: 14px; }
@@ -833,9 +857,8 @@ span.encuadre.achicada > img.relleno { display: block; }
 }
 .orden-prod.grande, .orden-prod.solo { grid-column: 1 / -1; }
 .orden-prod.solo { flex-direction: row; }
-.orden-foto { position: relative; display: grid; place-items: center; aspect-ratio: 1 / 1; overflow: hidden; background: #F5E6D3; }
-.orden-prod.grande .orden-foto { aspect-ratio: 16 / 9; }
-.orden-prod.solo .orden-foto { flex: none; width: 44%; }
+.orden-foto { position: relative; display: grid; place-items: center; aspect-ratio: 3 / 2; overflow: hidden; background: #F5E6D3; }
+.orden-prod.solo .orden-foto { flex: none; width: calc(50% - 5px); }
 .orden-foto > img { width: 100%; height: 100%; object-fit: cover; }
 .orden-foto img { pointer-events: none; -webkit-user-drag: none; }
 .orden-emoji { font-size: 36px; }

@@ -97,8 +97,25 @@
       v = Number(v);
       return isFinite(v) ? Math.min(max, Math.max(min, v)) : porDefecto;
     }
-    return { zoom: entre(a.zoom, 0.1, 5, 1), x: entre(a.x, 0, 100, 50), y: entre(a.y, 0, 100, 50), proporcion: r };
+    return { zoom: entre(a.zoom, 0.1, 5, 1), x: entre(a.x, 0, 100, 50), y: entre(a.y, 0, 100, 50), proporcion: r, nuevo: Number(a.forma) === FORMA_FOTO };
   }
+
+  // Una sola forma de foto para toda la carta: 3:2 apaisada (ofertas, productos y sugerencias; en estilos.css, aspect-ratio 3 / 2).
+  // Apaisada: llena el recuadro. Parada o cuadrada: se ve entera, con los costados fundidos, así no se corta el vaso o la botella.
+  // El editor hace la misma cuenta (zoomEntera y ajusteUnico en editor.js).
+  var FORMA_FOTO = 1.5;
+  var formaReal = {}; // foto -> ancho / alto, para las que no se acomodaron en el editor (se sabe al cargar)
+
+  function zoomEntera(r) { return r < 1.2 ? r / FORMA_FOTO : 1; }
+
+  // Ajustes de antes de la forma única (sin "forma"): los alejados pasan a "entera"; los acercados quedan igual.
+  function ajusteUnico(aj) {
+    var minimo = zoomEntera(aj.proporcion);
+    var zoom = aj.nuevo ? Math.max(minimo, aj.zoom) : aj.zoom < 1 ? minimo : aj.zoom;
+    return { zoom: zoom, x: aj.x, y: aj.y, proporcion: aj.proporcion };
+  }
+
+  function ajusteSolo(r) { return { zoom: zoomEntera(r), x: 50, y: 50, proporcion: r, nuevo: true }; }
 
   // Las fotos aparecen suave cuando terminan de cargar (en vez de dibujarse de a pedazos).
   // Las que ya cargaron una vez (al buscar, al abrir un producto) salen enteras al instante, sin parpadear.
@@ -106,24 +123,40 @@
   document.addEventListener("load", function (e) {
     var img = e.target;
     if (!img || img.tagName !== "IMG" || !img.classList.contains("suave")) return;
-    fotosListas[img.getAttribute("src")] = true;
+    var src = img.getAttribute("src");
+    fotosListas[src] = true;
     img.classList.add("lista");
+    if (img.parentNode.classList.contains("entera")) {
+      cadaUno(img.parentNode.querySelectorAll(".costado"), function (c) { c.style.backgroundImage = 'url("' + encodeURI(src) + '")'; });
+    }
+    if (!img.hasAttribute("data-medir") || !img.naturalHeight) return;
+    // Foto sin acomodar: recién ahora se sabe su forma. Si es parada, se cambia por la versión "entera".
+    img.removeAttribute("data-medir");
+    formaReal[src] = img.naturalWidth / img.naturalHeight;
+    if (formaReal[src] >= 1.2) return;
+    var atributos = 'alt="' + esc(img.getAttribute("alt") || "") + '" decoding="async"';
+    img.insertAdjacentHTML("afterend", fotoAjustada(src, null, atributos, false, false, true));
+    img.parentNode.removeChild(img);
   }, true);
 
   // Foto acomodada: la cuenta del tamaño y la posición la hace estilos.css (.encuadre).
-  // Si la foto quedó más chica que el recuadro, atrás va la misma foto borrosa de relleno.
+  // Si la foto quedó más chica que el recuadro, atrás va la misma foto borrosa de relleno (portada y logo).
+  // unica = true: foto de un producto u oferta, siempre en la forma única (ver FORMA_FOTO).
   // En la foto grande del detalle (detalle = true) nunca hay relleno borroso: la foto llena su recuadro
   // (zoom mínimo 1) y el recuadro toma la forma de la foto (ver proporcionDetalle), así se ve entera.
   // diferida = true: la foto se baja recién cuando el cliente se está por acercar (ver "Fotos de a poco").
-  function fotoAjustada(src, aj, atributos, detalle, diferida) {
+  function fotoAjustada(src, aj, atributos, detalle, diferida, unica) {
     var clase = fotosListas[src] ? "suave lista" : "suave";
     var origen = (diferida && !fotosListas[src] ? 'data-src="' : 'src="') + esc(src) + '" ';
-    var img = '<img class="' + clase + '" ' + origen + atributos + ' onerror="this.style.display=\'none\'">';
+    if (!aj && (unica || detalle) && formaReal[src]) aj = ajusteSolo(formaReal[src]);
+    var img = '<img class="' + clase + '" ' + origen + atributos + (!aj && unica ? ' data-medir="1"' : "") + ' onerror="this.style.display=\'none\'">';
     if (!aj) return img;
+    if (unica) aj = ajusteUnico(aj);
     var zoom = detalle ? Math.max(1, aj.zoom) : aj.zoom;
     var estilo = "--r:" + aj.proporcion + ";--z:" + zoom + ";--x:" + aj.x / 100 + ";--y:" + aj.y / 100;
-    return '<span class="encuadre" style="' + estilo + '">' +
-      (zoom < 1 ? '<img class="relleno ' + clase + '" ' + origen + 'alt="" aria-hidden="true" onerror="this.style.display=\'none\'">' : "") +
+    return '<span class="encuadre' + (unica && zoom < 1 ? " entera" : "") + '" style="' + estilo + '">' +
+      (zoom >= 1 ? "" : unica ? '<i class="costado"></i><i class="costado derecha"></i>'
+        : '<img class="relleno ' + clase + '" ' + origen + 'alt="" aria-hidden="true" onerror="this.style.display=\'none\'">') +
       img + "</span>";
   }
 
@@ -876,15 +909,15 @@
     return '<span class="sin-foto" aria-hidden="true">' + esc(it.emoji) + "</span>" +
       (it.foto
         ? fotoAjustada(it.foto, it.ajuste, 'alt="' + esc(alt || "") + '" width="' + ancho + '" height="' + alto + '"' +
-          (diferida === false ? ' fetchpriority="high"' : "") + ' decoding="async"', detalle, diferida)
+          (diferida === false ? ' fetchpriority="high"' : "") + ' decoding="async"', detalle, diferida, !detalle)
         : "");
   }
 
-  // Forma del recuadro de la foto grande del detalle: la de la foto (si se acomodó en el editor),
+  // Forma del recuadro de la foto grande del detalle: la de la foto (si se acomodó en el editor o ya cargó),
   // entre cuadrado (1) y 2:1. Una foto apaisada (16:9) se ve entera, sin cortes ni bordes borrosos;
   // una parada queda cuadrada llenando el recuadro. Sin acomodar: 4:3, como siempre.
   function proporcionDetalle(f) {
-    var r = f && f.foto && f.ajuste ? f.ajuste.proporcion : 4 / 3;
+    var r = (f && f.foto && (f.ajuste ? f.ajuste.proporcion : formaReal[f.foto])) || 4 / 3;
     return Math.round(Math.min(2, Math.max(1, r)) * 10000) / 10000;
   }
 
@@ -932,7 +965,7 @@
   function tarjetaProducto(p, solo) {
     return '<article class="prod' + (p.destacado ? " prod-destacado" : solo ? " prod-solo" : "") + '" data-texto="' + esc(p.buscar) + '">' +
       '<button class="prod-abrir" type="button" data-abrir="' + esc(p.id) + '">' +
-        '<span class="prod-foto">' + fotoHTML(p, 600, 600, true) + sellos(p) +
+        '<span class="prod-foto">' + fotoHTML(p, 600, 400, true) + sellos(p) +
           (p.destacado ? '<span class="sello sello-destacado">' + ICONO.estrella + "Recomendado</span>" : "") +
         "</span>" +
         '<span class="prod-texto">' +
@@ -951,7 +984,7 @@
     return '<article class="oferta' + (it.vigente ? "" : " oferta-mas-tarde") + '"' +
       (it.tipo === "oferta" ? ' data-texto="' + esc(it.buscar) + '"' : "") + ">" +
       '<button class="oferta-abrir" type="button" data-abrir="' + esc(it.id) + '">' +
-        '<span class="oferta-foto">' + fotoHTML(it, 640, 400, i > 0) + sellos(it) +
+        '<span class="oferta-foto">' + fotoHTML(it, 600, 400, i > 0) + sellos(it) +
           (it.validez ? '<span class="sello sello-tiempo">' + ICONO.reloj + esc(it.validez) + "</span>" : "") +
         "</span>" +
         '<span class="oferta-texto">' +
@@ -1013,8 +1046,8 @@
 
   function moverOfertas(sentido) {
     var fila = carta.querySelector(".carrusel");
-    var paso = fila.firstElementChild.offsetWidth + 12;
-    fila.scrollBy({ left: sentido * paso * Math.max(1, Math.floor(fila.clientWidth / paso)), behavior: "smooth" });
+    var paso = fila.firstElementChild.offsetWidth + (parseFloat(getComputedStyle(fila).columnGap) || 12);
+    fila.scrollBy({ left: sentido * paso * Math.max(1, Math.floor((fila.clientWidth + 1) / paso)), behavior: "smooth" });
   }
 
   function dibujarPie() {
@@ -1377,7 +1410,7 @@
       lista.map(function (it) {
         return '<div class="sug">' +
           '<button class="sug-abrir" type="button" data-abrir="' + esc(it.id) + '">' +
-            '<span class="sug-foto">' + fotoHTML(it, 240, 240, false) + "</span>" +
+            '<span class="sug-foto">' + fotoHTML(it, 240, 160, false) + "</span>" +
             '<span class="sug-nombre">' + esc(it.nombre) + "</span>" +
             precioBloque(it, "sug-precio") +
           "</button>" +
