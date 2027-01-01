@@ -37,6 +37,7 @@
       "titulo": "Combo hamburguesas",
       "descripcion": "2 hamburguesas simples con cheddar + Pepsi 1,5 L.",
       "precio": 16500,
+      "foto": "fotos/combo-hamburguesas.webp",
       "etiqueta": "Combo"
     },
     {
@@ -416,6 +417,7 @@
               "precio": 10500
             }
           ],
+          "foto": "fotos/hamburguesa-de-la-casa.webp",
           "destacado": true
         },
         {
@@ -430,7 +432,8 @@
               "nombre": "Doble carne",
               "precio": 10500
             }
-          ]
+          ],
+          "foto": "fotos/hamburguesa-con-cheddar.webp"
         },
         {
           "nombre": "Pancho",
@@ -453,6 +456,7 @@
               "precio": 5200
             }
           ],
+          "foto": "fotos/pancho.webp",
           "etiqueta": "Más pedido"
         }
       ]
@@ -513,12 +517,14 @@
         {
           "nombre": "Pizza muzzarella",
           "descripcion": "Salsa de tomate y muzzarella.",
-          "precio": 9500
+          "precio": 9500,
+          "foto": "fotos/pizza-muzzarella.webp"
         },
         {
           "nombre": "Pizza especial",
           "descripcion": "Muzzarella, jamón, morrón y huevo.",
-          "precio": 13500
+          "precio": 13500,
+          "foto": "fotos/pizza-especial.webp"
         },
         {
           "nombre": "Empanadas de carne",
@@ -531,7 +537,8 @@
               "nombre": "12 unidades",
               "precio": 14500
             }
-          ]
+          ],
+          "foto": "fotos/empanadas-de-carne.webp"
         },
         {
           "nombre": "Empanadas de jamón y queso",
@@ -544,7 +551,8 @@
               "nombre": "12 unidades",
               "precio": 15500
             }
-          ]
+          ],
+          "foto": "fotos/empanadas-de-jamon-y-queso.webp"
         }
       ]
     },
