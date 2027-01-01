@@ -348,38 +348,46 @@
         {
           "nombre": "Alfajor",
           "descripcion": "De maicena, glaseado o de miel.",
-          "precio": 1200
+          "precio": 1200,
+          "foto": "fotos/alfajor.webp"
         },
         {
           "nombre": "Pastelito",
-          "precio": 1000
+          "precio": 1000,
+          "foto": "fotos/pastelito.webp"
         },
         {
           "nombre": "Tartita de chocolate",
           "descripcion": "Con dulce de leche.",
-          "precio": 1200
+          "precio": 1200,
+          "foto": "fotos/tartita-de-chocolate.webp"
         },
         {
           "nombre": "Pastafrola",
-          "precio": 1200
+          "precio": 1200,
+          "foto": "fotos/pastafrola.webp"
         },
         {
           "nombre": "Churro",
-          "precio": 800
+          "precio": 800,
+          "foto": "fotos/churro.webp"
         },
         {
           "nombre": "Alfajor de chocolate",
           "precio": 1300,
+          "foto": "fotos/alfajor-de-chocolate.webp",
           "disponible": false
         },
         {
           "nombre": "Bola de fraile",
           "precio": 1000,
+          "foto": "fotos/bola-de-fraile.webp",
           "disponible": false
         },
         {
           "nombre": "Dona",
           "precio": 1000,
+          "foto": "fotos/dona.webp",
           "disponible": false
         }
       ]
