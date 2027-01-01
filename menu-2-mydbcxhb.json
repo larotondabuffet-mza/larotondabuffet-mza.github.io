@@ -127,17 +127,20 @@
         {
           "nombre": "Submarino + tostado chico",
           "descripcion": "Leche caliente con barra de chocolate y un tostado chico de jamón y queso.",
-          "precio": 6000
+          "precio": 6000,
+          "foto": "fotos/submarino-tostado-chico.webp"
         },
         {
           "nombre": "Café para llevar + 2 tortitas",
           "descripcion": "Vaso grande de 300 cc con 2 tortitas. Café solo, con leche, cortado, manchado o lágrima.",
-          "precio": 3500
+          "precio": 3500,
+          "foto": "fotos/cafe-para-llevar-2-tortitas.webp"
         },
         {
           "nombre": "Té + 2 tortitas",
           "descripcion": "Té o mate cocido con 2 tortitas.",
-          "precio": 2500
+          "precio": 2500,
+          "foto": "fotos/te-2-tortitas.webp"
         }
       ]
     },
@@ -166,7 +169,8 @@
               "nombre": "Para llevar grande (300 cc)",
               "precio": 3000
             }
-          ]
+          ],
+          "foto": "fotos/cafe-con-leche.webp"
         },
         {
           "nombre": "Café solo",
@@ -188,7 +192,8 @@
               "nombre": "Para llevar grande (300 cc)",
               "precio": 3000
             }
-          ]
+          ],
+          "foto": "fotos/cafe-solo.webp"
         },
         {
           "nombre": "Cortado",
@@ -210,7 +215,8 @@
               "nombre": "Para llevar grande (300 cc)",
               "precio": 3000
             }
-          ]
+          ],
+          "foto": "fotos/cortado.webp"
         },
         {
           "nombre": "Manchado",
@@ -232,7 +238,8 @@
               "nombre": "Para llevar grande (300 cc)",
               "precio": 3000
             }
-          ]
+          ],
+          "foto": "fotos/manchado.webp"
         },
         {
           "nombre": "Lágrima",
@@ -254,7 +261,8 @@
               "nombre": "Para llevar grande (300 cc)",
               "precio": 3000
             }
-          ]
+          ],
+          "foto": "fotos/lagrima.webp"
         },
         {
           "nombre": "Capuchino",
