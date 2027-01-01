@@ -267,27 +267,32 @@
         {
           "nombre": "Capuchino",
           "descripcion": "Café, leche y chocolate. En taza o para llevar.",
-          "precio": 3000
+          "precio": 3000,
+          "foto": "fotos/capuchino.webp"
         },
         {
           "nombre": "Chocolatada",
           "descripcion": "Leche con chocolate. En taza o para llevar.",
-          "precio": 3000
+          "precio": 3000,
+          "foto": "fotos/chocolatada.webp"
         },
         {
           "nombre": "Submarino",
           "descripcion": "Leche caliente con barra de chocolate para derretir.",
-          "precio": 3000
+          "precio": 3000,
+          "foto": "fotos/submarino-2.webp"
         },
         {
           "nombre": "Té o mate cocido",
           "descripcion": "En taza grande o para llevar.",
-          "precio": 2000
+          "precio": 2000,
+          "foto": "fotos/te-o-mate-cocido.webp"
         },
         {
           "nombre": "Licuado de frutas",
           "descripcion": "Con 2 frutas.",
-          "precio": 3500
+          "precio": 3500,
+          "foto": "fotos/licuado-de-frutas.webp"
         },
         {
           "nombre": "Agua caliente para el mate",
@@ -301,7 +306,8 @@
               "nombre": "Termo grande (hasta 1,5 L)",
               "precio": 1500
             }
-          ]
+          ],
+          "foto": "fotos/agua-caliente-para-el-mate.webp"
         }
       ]
     },
@@ -322,6 +328,7 @@
               "precio": 3000
             }
           ],
+          "foto": "fotos/tortita.webp",
           "etiqueta": "Más pedido"
         },
         {
@@ -335,7 +342,8 @@
               "nombre": "6 unidades",
               "precio": 3600
             }
-          ]
+          ],
+          "foto": "fotos/factura.webp"
         },
         {
           "nombre": "Alfajor",
