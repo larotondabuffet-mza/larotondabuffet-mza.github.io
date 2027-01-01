@@ -31,7 +31,7 @@
     ],
     "tamano_titulos": "muy-grande"
   },
-  "actualizado": "2026-12-16",
+  "actualizado": "2027-01-01",
   "ofertas": [
     {
       "titulo": "Lomo 15 CM - Completo",
@@ -386,6 +386,10 @@
           "nombre": "Quilmes 1LT",
           "precio": 4500,
           "foto": "fotos/quilmes-1lt.jpg"
+        },
+        {
+          "nombre": "levite rosada",
+          "foto": "fotos/levite-rosada.jpg"
         }
       ]
     }
