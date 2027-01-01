@@ -547,7 +547,8 @@
         {
           "nombre": "Milanesa napolitana",
           "descripcion": "Con salsa de tomate, jamón y queso. Acompañada con ensalada de lechuga, tomate y zanahoria.",
-          "precio": 11900
+          "precio": 11900,
+          "foto": "fotos/milanesa-napolitana-2.webp"
         },
         {
           "nombre": "Milanesa a caballo",
