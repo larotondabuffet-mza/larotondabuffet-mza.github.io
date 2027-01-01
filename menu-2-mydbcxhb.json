@@ -626,24 +626,29 @@
       "productos": [
         {
           "nombre": "Chocotorta",
-          "precio": 4000
+          "precio": 4000,
+          "foto": "fotos/chocotorta.webp"
         },
         {
           "nombre": "Cheesecake",
-          "precio": 4000
+          "precio": 4000,
+          "foto": "fotos/cheesecake.webp"
         },
         {
           "nombre": "Flan",
-          "precio": 4000
+          "precio": 4000,
+          "foto": "fotos/flan.webp"
         },
         {
           "nombre": "Ensalada de frutas",
           "precio": 3900,
+          "foto": "fotos/ensalada-de-frutas.webp",
           "etiqueta": "Nuevo"
         },
         {
           "nombre": "Frutillas con crema",
           "precio": 4300,
+          "foto": "fotos/frutillas-con-crema.webp",
           "etiqueta": "Nuevo"
         },
         {
@@ -692,7 +697,8 @@
         },
         {
           "nombre": "Juguito congelado",
-          "precio": 300
+          "precio": 300,
+          "foto": "fotos/juguito-congelado.webp"
         }
       ]
     },
@@ -726,7 +732,8 @@
         {
           "nombre": "Vaso de gaseosa (400 ml)",
           "descripcion": "Pepsi o 7UP.",
-          "precio": 1000
+          "precio": 1000,
+          "foto": "fotos/vaso-de-gaseosa-400-ml.webp"
         },
         {
           "nombre": "Sprite",
@@ -824,6 +831,7 @@
               "precio": 4500
             }
           ],
+          "foto": "fotos/hielo.webp",
           "disponible": false
         }
       ]
