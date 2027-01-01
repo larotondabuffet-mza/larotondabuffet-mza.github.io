@@ -43,42 +43,49 @@
       "titulo": "Combo 4 panchos",
       "descripcion": "4 panchos + Pepsi 1,5 L.",
       "precio": 16500,
+      "foto": "fotos/combo-4-panchos.webp",
       "etiqueta": "Combo"
     },
     {
       "titulo": "Combo lomo 30 cm",
       "descripcion": "1 lomo completo de 30 cm + Pepsi 1,5 L.",
       "precio": 21500,
+      "foto": "fotos/combo-lomo-30-cm.webp",
       "etiqueta": "Combo"
     },
     {
       "titulo": "Combo familiar",
       "descripcion": "1 pizza especial + 12 empanadas de carne + Pepsi 1,5 L.",
       "precio": 27000,
+      "foto": "fotos/combo-familiar.webp",
       "etiqueta": "Combo"
     },
     {
       "titulo": "Combo sánguches",
       "descripcion": "2 sánguches completos + Pepsi 1,5 L.",
       "precio": 21900,
+      "foto": "fotos/combo-sanguches.webp",
       "etiqueta": "Combo"
     },
     {
       "titulo": "Combo 2 panchos",
       "descripcion": "2 panchos + 2 vasos de gaseosa.",
       "precio": 8500,
+      "foto": "fotos/combo-2-panchos.webp",
       "etiqueta": "Combo"
     },
     {
       "titulo": "Combo napolitanas",
       "descripcion": "2 milanesas napolitanas + Pepsi 1,5 L.",
       "precio": 24500,
+      "foto": "fotos/combo-napolitanas.webp",
       "etiqueta": "Combo"
     },
     {
       "titulo": "2 pizzas muzzarella",
       "descripcion": "Llevate 2 pizzas de muzzarella.",
       "precio": 18000,
+      "foto": "fotos/2-pizzas-muzzarella.webp",
       "etiqueta": "Promo"
     }
   ],
@@ -468,6 +475,7 @@
               "precio": 19900
             }
           ],
+          "foto": "fotos/lomo-completo.webp",
           "destacado": true
         },
         {
@@ -482,7 +490,8 @@
               "nombre": "Completo",
               "precio": 10900
             }
-          ]
+          ],
+          "foto": "fotos/sanguche-de-milanesa.webp"
         },
         {
           "nombre": "Sánguche de pollo completo",
@@ -553,17 +562,20 @@
         {
           "nombre": "Milanesa a caballo",
           "descripcion": "Con 2 huevos y ensalada de lechuga, tomate y zanahoria.",
-          "precio": 10900
+          "precio": 10900,
+          "foto": "fotos/milanesa-a-caballo.webp"
         },
         {
           "nombre": "Costeleta con guarnición",
           "descripcion": "Con ensalada de lechuga, tomate y zanahoria.",
-          "precio": 10500
+          "precio": 10500,
+          "foto": "fotos/costeleta-con-guarnicion.webp"
         },
         {
           "nombre": "Omelet",
           "descripcion": "De 2 huevos con jamón y queso, acompañado con ensalada.",
-          "precio": 4500
+          "precio": 4500,
+          "foto": "fotos/omelet.webp"
         }
       ]
     },
