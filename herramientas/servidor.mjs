@@ -6,14 +6,16 @@ import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { spawn, spawnSync } from "node:child_process";
-import { RAIZ, revisarMenu, urlPublica } from "./revisar-menu.mjs";
+import { RAIZ, archivoCarta, leerCartas, revisarMenu, urlPublica } from "./revisar-menu.mjs";
 import { publicar, traerCambios } from "./publicar.mjs";
 import { actualizarMetas } from "./metas.mjs";
+import "./editor/cartas.js"; // deja "Cartas" a mano: las mismas reglas que usa el editor del celular
+
+const { Cartas } = globalThis;
 
 const PUERTO = Number(process.env.PUERTO) || 8080;
 // Qué se abre en el navegador al arrancar: el QR (VER-CARTA.bat) o el editor (EDITAR-CARTA.bat).
 const PAGINA_INICIAL = `http://localhost:${PUERTO}${process.env.ABRIR || "/qr"}`;
-const MENU = path.join(RAIZ, "menu.json");
 const MAX_FOTO = 30 * 1024 * 1024;
 
 const TIPOS = {
@@ -71,9 +73,9 @@ function esDeEstaNotebook(req) {
 }
 
 // Lo que forma parte de la carta publicada. Todo lo demás (herramientas, copias, .bat…) es solo para esta notebook.
-const PUBLICOS = new Set(["/index.html", "/carta.js", "/estilos.css", "/menu.json"]);
+const PUBLICOS = new Set(["/index.html", "/carta.js", "/estilos.css", "/menu.json", "/cartas.json"]);
 function esPublico(ruta) {
-  return PUBLICOS.has(ruta) || /^\/(fotos|qr)\/[^/]+$/.test(ruta);
+  return PUBLICOS.has(ruta) || /^\/menu-[a-z0-9-]+\.json$/.test(ruta) || /^\/(fotos|qr)\/[^/]+$/.test(ruta);
 }
 
 function responderJson(res, codigo, datos) {
@@ -105,6 +107,41 @@ async function api(req, res, ruta, url) {
   // Otras páginas web no pueden mandar este encabezado sin permiso, así que no pueden usar el editor.
   if (req.method !== "GET" && req.headers["x-editor-carta"] !== "1") return responderJson(res, 403, { error: "No permitido." });
 
+  // Las cartas guardadas y cuál está encendida.
+  if (ruta === "/api/cartas" && req.method === "GET") return responderJson(res, 200, await leerCartas());
+
+  if (ruta === "/api/cartas" && req.method === "POST") {
+    let pedido;
+    try {
+      pedido = JSON.parse((await leerCuerpo(req, 5 * 1024 * 1024)).toString("utf8"));
+    } catch {
+      return responderJson(res, 400, { error: "Los datos llegaron mal. Probá de nuevo." });
+    }
+    const lista = await leerCartas();
+    try {
+      Cartas.cambiar(lista, pedido);
+      if (pedido.accion === "crear") {
+        if (!pedido.datos || !Array.isArray(pedido.datos.categorias)) throw new Error("Los datos de la carta están incompletos.");
+        const destino = path.join(RAIZ, archivoCarta(pedido.id));
+        await fs.writeFile(destino, JSON.stringify(pedido.datos, null, 2) + "\n", { flag: "wx" }); // nunca pisa una que ya esté
+      }
+    } catch (e) {
+      return responderJson(res, 400, { error: e.message });
+    }
+    await fs.writeFile(path.join(RAIZ, "cartas.json"), JSON.stringify(lista, null, 2) + "\n");
+    if (pedido.accion === "encender") {
+      await actualizarMetas().catch((e) => console.log("  (No pude actualizar la vista previa para compartir: " + e.message + ")"));
+    }
+    return responderJson(res, 200, lista);
+  }
+
+  // Lo que sigue es de una sola carta: ?carta=<id> (sin nada, la 1).
+  const idCarta = url.searchParams.get("carta") || "1";
+  if (!(await leerCartas()).cartas.some((c) => c.id === idCarta)) return responderJson(res, 404, { error: "Esa carta ya no existe." });
+  const archivo = archivoCarta(idCarta);
+  const MENU = path.join(RAIZ, archivo);
+  const ANTERIOR = MENU.replace(/\.json$/, ".anterior.json");
+
   if (ruta === "/api/menu" && req.method === "GET") {
     res.writeHead(200, { "Content-Type": TIPOS[".json"], "Cache-Control": "no-store" });
     res.end(await fs.readFile(MENU, "utf8"));
@@ -123,7 +160,7 @@ async function api(req, res, ruta, url) {
     }
     datos.actualizado = hoy();
     // Copia de lo que había antes, por si hace falta volver atrás (no se publica).
-    await fs.copyFile(MENU, path.join(RAIZ, "menu.anterior.json")).catch(() => {});
+    await fs.copyFile(MENU, ANTERIOR).catch(() => {});
     await fs.writeFile(MENU, JSON.stringify(datos, null, 2) + "\n");
     // Nombre, foto y descripción para cuando se comparte el link de la carta.
     await actualizarMetas().catch((e) => console.log("  (No pude actualizar la vista previa para compartir: " + e.message + ")"));
@@ -167,10 +204,9 @@ async function api(req, res, ruta, url) {
   // Salen de la historia de GitHub que hay en esta carpeta y de la copia de antes del último guardado.
   if (ruta === "/api/versiones" && req.method === "GET") {
     const versiones = [];
-    const anterior = path.join(RAIZ, "menu.anterior.json");
-    const st = await fs.stat(anterior).catch(() => null);
+    const st = await fs.stat(ANTERIOR).catch(() => null);
     if (st) versiones.push({ id: "anterior", fecha: st.mtime.toISOString(), texto: "Antes del último Guardar en esta notebook" });
-    const r = spawnSync("git", ["log", "-n", "40", "--format=%H%x09%aI%x09%s", "--", "menu.json"], { cwd: RAIZ, encoding: "utf8", windowsHide: true });
+    const r = spawnSync("git", ["log", "-n", "40", "--format=%H%x09%aI%x09%s", "--", archivo], { cwd: RAIZ, encoding: "utf8", windowsHide: true });
     if (!r.error && r.status === 0) {
       for (const linea of r.stdout.split("\n").filter(Boolean)) {
         const [id, fecha, ...mensaje] = linea.split("\t");
@@ -184,9 +220,9 @@ async function api(req, res, ruta, url) {
     const id = url.searchParams.get("id") || "";
     let texto = null;
     if (id === "anterior") {
-      texto = await fs.readFile(path.join(RAIZ, "menu.anterior.json"), "utf8").catch(() => null);
+      texto = await fs.readFile(ANTERIOR, "utf8").catch(() => null);
     } else if (/^[0-9a-f]{40}$/.test(id)) {
-      const r = spawnSync("git", ["show", `${id}:menu.json`], { cwd: RAIZ, encoding: "utf8", windowsHide: true, maxBuffer: 20 * 1024 * 1024 });
+      const r = spawnSync("git", ["show", `${id}:${archivo}`], { cwd: RAIZ, encoding: "utf8", windowsHide: true, maxBuffer: 20 * 1024 * 1024 });
       if (!r.error && r.status === 0) texto = r.stdout;
     }
     if (!texto) return responderJson(res, 404, { error: "No encontré esa versión de la carta." });

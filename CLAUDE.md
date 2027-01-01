@@ -1,7 +1,10 @@
 # Carta digital — reglas para Claude
 
 El dueño no programa: explicarle todo en español simple y corto.
-El dueño edita `menu.json` y `fotos/` seguido desde el celular (editor online): **no tocarlos** sin que lo pida,
+Hay varias cartas y una sola encendida: `cartas.json` dice cuáles hay y cuál ven los clientes (`encendida`). La "1" es `menu.json`;
+las demás, `menu-<id>.json`. Reglas de la lista en `herramientas/editor/cartas.js`; la carta elige cuál mostrar en `carta.js` (`elegirCarta`).
+Sacar una carta de la lista no borra su archivo.
+El dueño edita `menu.json`, `menu-*.json`, `cartas.json` y `fotos/` seguido desde el celular (editor online): **no tocarlos** sin que lo pida,
 y antes de publicar siempre `git fetch rotonda` + rebase sobre `rotonda/main`.
 
 ## Publicar (pedido del dueño, obligatorio)
@@ -23,7 +26,9 @@ Cuando el dueño diga "volvé atrás" / "no me gusta, volvé a la de antes":
 2. Traer **solo los archivos de diseño** de esa versión, sin perder lo que el dueño cargó después
    (productos, precios, fotos):
    `git checkout <commit> -- carta.js estilos.css index.html herramientas/editor`
-   NO traer `menu.json`, `fotos/`, `qr/` ni `qr.config.json`.
+   Si se vuelve a la versión 9 o anterior (sin varias cartas), la carta muestra siempre `menu.json`: si la encendida
+   es otra, avisarle antes al dueño.
+   NO traer `menu.json`, `menu-*.json`, `cartas.json`, `fotos/`, `qr/` ni `qr.config.json`.
 3. Commit "vuelta a versión N", publicar, comprobar en línea y avisarle. No borrar historia.
 
 ## Versiones publicadas

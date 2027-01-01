@@ -1,0 +1,9 @@
+{
+  "encendida": "1",
+  "cartas": [
+    {
+      "id": "1",
+      "nombre": "Carta 1"
+    }
+  ]
+}

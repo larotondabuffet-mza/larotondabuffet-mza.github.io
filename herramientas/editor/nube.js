@@ -33,7 +33,8 @@ const Nube = (() => {
   let llave = leerLlave();
   let rama = "";
   let commitBase = ""; // versión de GitHub de la que salió lo que se está editando
-  let menuBase = ""; // menu.json en esa versión: si cambia, alguien publicó desde otro lado
+  let menuBase = ""; // la carta que se edita, en esa versión: si cambia, alguien publicó desde otro lado
+  let archivo = "menu.json"; // el archivo de la carta que se está editando
   const enGitHub = new Set(); // archivos que ya están (para no repetir nombres de fotos)
   const fotos = new Map(); // "fotos/x.jpg" -> { blob, url, subida }
 
@@ -125,29 +126,102 @@ const Nube = (() => {
     try { localStorage.removeItem(CLAVE); } catch { /* sin memoria del navegador */ }
   }
 
-  // Trae menu.json tal como está publicado ahora en GitHub.
-  async function cargar() {
+  async function leerBlob(sha) {
+    return textoDeBase64((await gh(`${ruta}/git/blobs/${sha}`)).content);
+  }
+
+  // La lista de cartas que hay en un árbol de GitHub.
+  async function leerLista(tree) {
+    const e = tree.find((x) => x.path === "cartas.json");
+    return e ? JSON.parse(await leerBlob(e.sha)) : Cartas.deFabrica();
+  }
+
+  // Trae de GitHub la lista de cartas y la carta pedida, tal como están publicadas ahora.
+  // Sin "id" (o si esa carta ya no está) trae la encendida.
+  async function cargar(id) {
     rama = (await gh(ruta)).default_branch;
     commitBase = await ultimaVersion();
     const arbol = await gh(`${ruta}/git/trees/${await arbolDe(commitBase)}?recursive=1`);
     enGitHub.clear();
     for (const e of arbol.tree) if (e.type === "blob") enGitHub.add(e.path);
-    const menu = arbol.tree.find((e) => e.path === "menu.json");
-    if (!menu) throw error("No encuentro menu.json en GitHub.");
+    const lista = await leerLista(arbol.tree);
+    const elegida = lista.cartas.some((c) => c.id === id) ? id : lista.encendida;
+    archivo = Cartas.archivo(elegida);
+    const menu = arbol.tree.find((e) => e.path === archivo);
+    if (!menu) throw error(`No encuentro ${archivo} en GitHub.`);
     menuBase = menu.sha;
-    return textoDeBase64((await gh(`${ruta}/git/blobs/${menu.sha}`)).content);
+    return { lista, id: elegida, texto: await leerBlob(menu.sha) };
   }
 
-  // Versiones anteriores de menu.json publicadas en GitHub (para "Volver a una versión"). Solo lee.
+  // Otra carta, tal como está publicada (para revisarla antes de encenderla).
+  async function leerCarta(id) {
+    return textoDeBase64((await gh(`${ruta}/contents/${Cartas.archivo(id)}?ref=${encodeURIComponent(rama)}`)).content);
+  }
+
+  // Crear, encender, cambiar el nombre o sacar una carta. Parte siempre de la lista que hay en GitHub en ese momento
+  // y va en un solo paso: o queda todo o no queda nada. Nunca toca los archivos de las otras cartas.
+  async function cambiarCartas(pedido, mensaje) {
+    for (let intento = 1; ; intento++) {
+      const padre = await ultimaVersion();
+      const arbolPadre = await arbolDe(padre);
+      const raiz = (await gh(`${ruta}/git/trees/${arbolPadre}`)).tree;
+      const lista = Cartas.cambiar(await leerLista(raiz), pedido);
+      const cambios = [{ path: "cartas.json", mode: "100644", type: "blob", content: JSON.stringify(lista, null, 2) + "\n" }];
+      if (pedido.accion === "crear") {
+        cambios.push({ path: Cartas.archivo(pedido.id), mode: "100644", type: "blob", content: JSON.stringify(pedido.datos, null, 2) + "\n" });
+      }
+      if (pedido.accion === "encender") {
+        const pagina = raiz.find((e) => e.path === "index.html");
+        const carta = raiz.find((e) => e.path === Cartas.archivo(pedido.id));
+        if (!carta) throw error("No encuentro el archivo de esa carta en GitHub.");
+        if (pagina) {
+          const html = await leerBlob(pagina.sha);
+          const nuevo = metasDe(html, JSON.parse(await leerBlob(carta.sha)));
+          if (nuevo !== html) cambios.push({ path: "index.html", mode: "100644", type: "blob", content: nuevo });
+        }
+      }
+      const arbol = await gh(`${ruta}/git/trees`, { method: "POST", body: { base_tree: arbolPadre, tree: cambios } });
+      const commit = await gh(`${ruta}/git/commits`, { method: "POST", body: { message: mensaje, tree: arbol.sha, parents: [padre] } });
+      try {
+        await gh(`${ruta}/git/refs/heads/${rama}`, { method: "PATCH", body: { sha: commit.sha, force: false } });
+        return lista;
+      } catch (e) {
+        // Alguien publicó justo en ese segundo: se vuelve a armar sobre lo nuevo.
+        if (intento >= 3 || (e.codigo !== 409 && e.codigo !== 422)) throw e;
+      }
+    }
+  }
+
+  // Al encender una carta: el nombre y la descripción que se ven al compartir el link, y la portada que el celular
+  // baja primero, pasan a ser los de esa carta. La foto para compartir la arma la notebook (herramientas/metas.mjs).
+  function metasDe(html, datos) {
+    const n = datos.negocio || {};
+    const esc = (t) => String(t).replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+    const nombre = String(n.nombre || "Carta").trim();
+    const quien = [n.subtitulo, n.direccion].filter(Boolean).join(" · ");
+    const hayOfertas = (datos.ofertas || []).some((o) => o.activa !== false);
+    const descripcion = `${quien ? quien + ". " : ""}Mirá la carta con fotos y precios actualizados${hayOfertas ? ", y las ofertas del día" : ""}.`;
+    const meta = (texto, clave, valor) => texto.replace(new RegExp(`(<meta ${clave} content=")[^"]*(")`), (_, a, b) => a + esc(valor) + b);
+    let r = html.replace(/<title>[^<]*<\/title>/, () => `<title>${esc(nombre)} · Carta</title>`);
+    r = meta(r, 'name="description"', descripcion);
+    r = meta(r, 'property="og:description"', descripcion);
+    r = meta(r, 'property="og:site_name"', nombre);
+    r = meta(r, 'property="og:title"', `${nombre} · Carta`);
+    r = meta(r, 'property="og:image:alt"', nombre);
+    if (n.portada) r = r.replace(/(<link rel="preload" as="image" href=")[^"]*(")/, (_, a, b) => a + esc(n.portada) + b);
+    return r;
+  }
+
+  // Versiones anteriores de la carta que se edita, publicadas en GitHub (para "Volver a una versión"). Solo lee.
   async function versiones() {
     if (!rama) rama = (await gh(ruta)).default_branch;
-    const lista = await gh(`${ruta}/commits?path=menu.json&sha=${encodeURIComponent(rama)}&per_page=40`);
+    const lista = await gh(`${ruta}/commits?path=${archivo}&sha=${encodeURIComponent(rama)}&per_page=40`);
     return lista.map((c) => ({ id: c.sha, fecha: (c.commit.author || c.commit.committer || {}).date, texto: c.commit.message.split("\n")[0] }));
   }
 
   async function version(id) {
     if (!/^[0-9a-f]{40}$/.test(id)) throw error("Esa versión no existe.");
-    return textoDeBase64((await gh(`${ruta}/contents/menu.json?ref=${id}`)).content);
+    return textoDeBase64((await gh(`${ruta}/contents/${archivo}?ref=${id}`)).content);
   }
 
   // ---------- Fotos: se achican en el celular, igual que en la notebook ----------
@@ -266,8 +340,12 @@ const Nube = (() => {
   }
 
   // Después de publicar (o de descartar): lo anotado ya no hace falta.
-  function olvidarFotosSinSubir() {
-    return almacen("readwrite", (s) => { s.clear(); });
+  // "enUso" es el texto de los cambios sin guardar de las otras cartas: las fotos de esos no se olvidan.
+  async function olvidarFotosSinSubir(enUso = "") {
+    const guardadas = await almacen("readonly", (s) => s.getAllKeys());
+    if (!guardadas) return;
+    const sobran = guardadas.result.filter((camino) => !enUso.includes(JSON.stringify(camino)));
+    await almacen("readwrite", (s) => { for (const camino of sobran) s.delete(camino); });
   }
 
   function existeFoto(src) {
@@ -288,7 +366,7 @@ const Nube = (() => {
     const arbolPadre = await arbolDe(padre);
     if (padre !== commitBase) {
       const raiz = await gh(`${ruta}/git/trees/${arbolPadre}`);
-      const menu = raiz.tree.find((e) => e.path === "menu.json");
+      const menu = raiz.tree.find((e) => e.path === archivo);
       if (!menu || menu.sha !== menuBase) throw error("La carta cambió desde otro lado.", "conflicto");
     }
 
@@ -298,7 +376,7 @@ const Nube = (() => {
       const b = await gh(`${ruta}/git/blobs`, { method: "POST", body: { content: await base64DeBlob(f.blob), encoding: "base64" } });
       cambios.push({ path: camino, mode: "100644", type: "blob", sha: b.sha });
     }
-    cambios.push({ path: "menu.json", mode: "100644", type: "blob", content: texto });
+    cambios.push({ path: archivo, mode: "100644", type: "blob", content: texto });
 
     const arbol = await gh(`${ruta}/git/trees`, { method: "POST", body: { base_tree: arbolPadre, tree: cambios } });
     const commit = await gh(`${ruta}/git/commits`, { method: "POST", body: { message: mensaje, tree: arbol.sha, parents: [padre] } });
@@ -310,7 +388,7 @@ const Nube = (() => {
       throw e;
     }
     commitBase = commit.sha;
-    menuBase = ((arbol.tree || []).find((e) => e.path === "menu.json") || {}).sha || "";
+    menuBase = ((arbol.tree || []).find((e) => e.path === archivo) || {}).sha || "";
     for (const [camino, f] of nuevas) {
       f.subida = true;
       enGitHub.add(camino);
@@ -327,6 +405,8 @@ const Nube = (() => {
     entrar,
     salir,
     cargar,
+    leerCarta,
+    cambiarCartas,
     prepararFoto,
     recuperarFotos,
     olvidarFotosSinSubir,

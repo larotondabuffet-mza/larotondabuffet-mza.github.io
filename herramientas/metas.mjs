@@ -5,7 +5,7 @@
 import fs from "node:fs/promises";
 import path from "node:path";
 import crypto from "node:crypto";
-import { RAIZ, urlPublica } from "./revisar-menu.mjs";
+import { RAIZ, archivoCarta, leerCartas, urlPublica } from "./revisar-menu.mjs";
 
 const INICIO = "<!-- PARA-COMPARTIR: lo completa solo el editor al guardar (nombre, foto y descripción que se ven al pasar el link por WhatsApp) -->";
 const FIN = "<!-- /PARA-COMPARTIR -->";
@@ -128,7 +128,7 @@ export async function actualizarMetas() {
   const f = html.indexOf(FIN);
   if (i === -1 || f === -1) return false;
 
-  const datos = JSON.parse(await fs.readFile(path.join(RAIZ, "menu.json"), "utf8"));
+  const datos = JSON.parse(await fs.readFile(path.join(RAIZ, archivoCarta((await leerCartas()).encendida)), "utf8"));
   const n = datos.negocio || {};
   const nombre = String(n.nombre || "Carta").trim();
   const titulo = `${nombre} · Carta`;

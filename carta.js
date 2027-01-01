@@ -1,4 +1,4 @@
-// Carta digital: lee menu.json y dibuja la carta (portada, ofertas, categorías y pedido).
+// Carta digital: lee la carta encendida (menu.json o la que diga cartas.json) y dibuja la carta (portada, ofertas, categorías y pedido).
 // No hace falta tocar este archivo para cambiar productos, precios u ofertas: eso se hace con el editor.
 // Escrito sin funciones modernas de JavaScript para que ande también en celulares viejos.
 (function () {
@@ -497,6 +497,68 @@
     return { vigente: vigente, texto: texto };
   }
 
+  // ---------- Cuál carta se muestra ----------
+  // Puede haber varias cartas guardadas, pero los clientes ven solo la encendida (cartas.json, lo cambia el editor).
+  // La carta "1" es menu.json; las demás, menu-<id>.json.
+  // Con ?carta=<id> el dueño mira una apagada antes de encenderla (botón "Ver" del editor).
+  var vistaPrevia = null; // la carta apagada que se está mirando, o null
+
+  function sinSenal() {
+    var e = new Error("sin señal");
+    e.sinSenal = true;
+    throw e;
+  }
+
+  function archivoCarta(id) {
+    return id === "1" ? "menu.json" : "menu-" + id + ".json";
+  }
+
+  // Devuelve el archivo que hay que mostrar.
+  function elegirCarta(r) {
+    // Sin lista (404) hay una sola carta. Cualquier otro problema no se adivina: mostrar otra carta sería mostrar otros precios.
+    if (!r.ok && r.status !== 404) throw new Error("No pudimos traer la carta en este momento (error " + r.status + ").");
+    return (r.ok ? r.text() : Promise.resolve("{}")).then(function (texto) {
+      var lista;
+      try { lista = JSON.parse(texto) || {}; } catch (e) { lista = {}; }
+      var cartas = (lista.cartas || []).filter(function (c) { return c && /^[a-z0-9-]{1,40}$/.test(c.id); });
+      function buscar(id) { return cartas.filter(function (c) { return c.id === id; })[0]; }
+      var encendida = buscar(String(lista.encendida)) ? String(lista.encendida) : "1";
+      var pedida = /[?&]carta=([a-z0-9-]+)/.exec(location.search);
+      vistaPrevia = (pedida && pedida[1] !== encendida && buscar(pedida[1])) || null;
+      return archivoCarta(vistaPrevia ? vistaPrevia.id : encendida);
+    });
+  }
+
+  // El texto de la carta que toca mostrar. La primera vez usa lo que index.html ya empezó a pedir.
+  function traerMenu() {
+    var lista = window.cartaLista || fetch("cartas.json", { cache: "no-cache" });
+    var primera = window.cartaMenu;
+    window.cartaLista = window.cartaMenu = null;
+    if (primera) primera.catch(function () { /* se avisa abajo, si hacía falta */ });
+    return lista.then(elegirCarta, sinSenal).then(function (archivo) {
+      return (archivo === "menu.json" && primera ? primera : fetch(archivo, { cache: "no-cache" })).then(function (r) {
+        if (!r.ok) throw new Error("No se encontró " + archivo + " (error " + r.status + ")");
+        return r.text();
+      }, sinSenal);
+    });
+  }
+
+  // Cartel de arriba cuando se mira una carta apagada.
+  function avisarVistaPrevia() {
+    var cartel = $("vista-previa");
+    if (!vistaPrevia) {
+      if (cartel) cartel.parentNode.removeChild(cartel);
+      return;
+    }
+    if (!cartel) {
+      cartel = document.createElement("p");
+      cartel.id = "vista-previa";
+      cartel.className = "vista-previa";
+      document.body.insertBefore(cartel, document.body.firstChild);
+    }
+    cartel.textContent = "Vista previa de “" + (vistaPrevia.nombre || "otra carta") + "”. Está apagada: los clientes no la ven.";
+  }
+
   // ---------- Carga ----------
 
   var cargando = false;
@@ -505,17 +567,7 @@
     cargando = true;
     // no-cache: el celular siempre pregunta si hay precios nuevos.
     // index.html ya lo empezó a pedir apenas abrió la página (window.cartaMenu); si hay que reintentar, se pide de nuevo.
-    var pedidoMenu = window.cartaMenu || fetch("menu.json", { cache: "no-cache" });
-    window.cartaMenu = null;
-    pedidoMenu
-      .then(function (r) {
-        if (!r.ok) throw new Error("No se encontró menu.json (error " + r.status + ")");
-        return r.text();
-      }, function () {
-        var e = new Error("sin señal");
-        e.sinSenal = true;
-        throw e;
-      })
+    traerMenu()
       .then(function (texto) {
         var d;
         try {
@@ -530,7 +582,7 @@
         preparar();
         pedido = leerPedido();
         dibujarTodo();
-        empezarContador();
+        if (!vistaPrevia) empezarContador();
         // Si la carta queda abierta, las ofertas se prenden y apagan solas a su hora.
         setInterval(revisarHorario, 60000);
         document.addEventListener("visibilitychange", function () {
@@ -572,8 +624,7 @@
   function revisarPrecios() {
     if (!datos || hojaAbierta || Date.now() - revisadaEn < MINUTOS_REVISAR * 60000) return;
     revisadaEn = Date.now();
-    fetch("menu.json", { cache: "no-cache" })
-      .then(function (r) { return r.ok ? r.text() : null; })
+    traerMenu()
       .then(function (texto) {
         if (!texto || texto === textoMenu || hojaAbierta) return;
         var d = JSON.parse(texto); // si viniera roto, queda la carta que ya estaba
@@ -596,7 +647,7 @@
     var linea = /line (\d+)/.exec(msg);
     var pos = /position (\d+)/.exec(msg);
     var numLinea = linea ? Number(linea[1]) : pos ? texto.slice(0, Number(pos[1])).split("\n").length : null;
-    return "Hay un error de escritura en menu.json" +
+    return "Hay un error de escritura en el archivo de la carta" +
       (numLinea ? " cerca de la línea " + numLinea : "") +
       ". Revisá comas, comillas y llaves. Detalle técnico: " + msg;
   }
@@ -661,7 +712,7 @@
     negocio = datos.negocio || {};
     aplicarTipografia();
     aplicarTamanoTitulos();
-    claveGuardado = "carta-pedido:" + slug(negocio.nombre || "carta");
+    claveGuardado = "carta-pedido:" + slug(negocio.nombre || "carta") + (vistaPrevia ? ":" + vistaPrevia.id : "");
     items = {};
     var idsCategorias = { ofertas: true };
 
@@ -802,6 +853,7 @@
   // ---------- Dibujo ----------
 
   function dibujarTodo() {
+    avisarVistaPrevia();
     dibujarPortada();
     dibujarPildoras();
     dibujarCarta();

@@ -45,6 +45,17 @@ svg { display: block; width: 20px; height: 20px; flex: none; }
 [hidden] { display: none !important; }
 :focus-visible { outline: 3px solid var(--naranja); outline-offset: 2px; }
 
+/* Cartel al mirar una carta apagada desde el editor (los clientes nunca lo ven) */
+.vista-previa {
+  margin: 0;
+  padding: calc(10px + env(safe-area-inset-top)) 16px 10px;
+  background: #FFD54A;
+  color: #2B1408;
+  font-size: 15px;
+  font-weight: 700;
+  text-align: center;
+}
+
 /* ---------- Portada ---------- */
 .portada {
   position: relative;

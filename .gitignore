@@ -3,4 +3,4 @@ node_modules/
 fotos-originales/*
 !fotos-originales/.gitkeep
 # Copia automática que deja el editor antes de cada guardado (solo para esta notebook)
-menu.anterior.json
+menu*.anterior.json

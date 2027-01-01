@@ -24,13 +24,13 @@ export async function publicar(escribir = console.log, enVentana = true, resulta
   }
 
   try {
-    if (!(await revisarMenu(escribir))) return cortar("No publico nada hasta que menu.json esté bien escrito.");
+    if (!(await revisarMenu(escribir))) return cortar("No publico nada hasta que las cartas estén bien escritas.");
 
     if (git(["remote", "get-url", "origin"]).status !== 0) {
       return cortar("Esta carpeta todavía no está conectada a un repositorio de GitHub.");
     }
 
-    // Por si menu.json se cambió a mano: la vista previa al compartir tiene que coincidir con la carta.
+    // Por si la carta se cambió a mano: la vista previa al compartir tiene que coincidir con la carta.
     await actualizarMetas().catch((e) => escribir("  (No pude actualizar la vista previa para compartir: " + e.message + ")"));
 
     git(["add", "-A"]);
@@ -62,7 +62,7 @@ export async function publicar(escribir = console.log, enVentana = true, resulta
       }
       if (!(await revisarMenu(() => {}))) {
         git(["reset", "--hard", antes]);
-        return cortar("Al juntar los cambios del celular con los de acá, menu.json quedó mal. Lo dejé como estaba en la notebook y no se publicó nada: avisá para revisarlo.");
+        return cortar("Al juntar los cambios del celular con los de acá, la carta quedó mal. Lo dejé como estaba en la notebook y no se publicó nada: avisá para revisarlo.");
       }
       resultado.trajo = atras;
       // La vista previa para compartir tiene que coincidir con la carta ya juntada.

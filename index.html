@@ -24,6 +24,8 @@
   <!-- /PARA-COMPARTIR -->
   <script>
     // Pide el menú apenas abre la página, en paralelo con lo demás (la carta aparece antes).
+    // cartas.json dice cuál de las cartas está encendida: ver elegirCarta en carta.js.
+    window.cartaLista = window.fetch && fetch("cartas.json", { cache: "no-cache" });
     window.cartaMenu = window.fetch && fetch("menu.json", { cache: "no-cache" });
   </script>
   <!-- Panel de visitas (GoatCounter). Para no contar: borrar esta línea. -->

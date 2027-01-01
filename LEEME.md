@@ -71,6 +71,11 @@ Para ver cómo se ve la carta en otro momento (por ejemplo, a la hora de una ofe
 Arrastrás la foto para moverla y con la ruedita del mouse o la barra la acercás o alejás; abajo ves cómo queda en
 cada lugar de la carta. El archivo no se toca: en `menu.json` queda `"foto_ajuste"` (o `"portada_ajuste"` / `"logo_ajuste"`).
 
+**Varias cartas, una sola encendida** (bloque "Mis cartas" del editor): con **+ Crear otra carta** armás otra de cero o copiando una.
+Nace apagada: los clientes siguen viendo la de siempre hasta que tocás **Encender**. El QR y el link son los mismos.
+Cada carta tiene sus productos, ofertas, fotos, portada, letra y versiones anteriores. **Ver** muestra una apagada con un cartel amarillo.
+"Sacar esta carta de la lista" no borra el archivo: se puede recuperar.
+
 **Una sola forma de foto**: todas las fotos de productos, ofertas y sugerencias usan el mismo recuadro apaisado (3:2).
 Lo mejor es sacar la foto con el celular acostado: llena el recuadro sola. Si la foto es parada o cuadrada (un vaso, una botella),
 se ve entera y los costados se completan solos con el fondo. Se acomoda una vez y queda igual en toda la carta.
@@ -101,6 +106,8 @@ Ahí mismo está `COMO-RESTAURAR.txt` con los pasos para volver atrás.
 |---|---|---|
 | `EDITAR-CARTA.bat` | Abre el editor (acceso "Editar carta") | **Doble clic, es lo que más vas a usar** |
 | `menu.json` | Productos, precios, fotos, categorías y datos del local | Lo cambia el editor; a mano solo si sabés |
+| `cartas.json` | Qué cartas hay y cuál está encendida | Lo cambia el editor |
+| `menu-….json` | Las otras cartas (la primera es `menu.json`) | Lo cambia el editor |
 | `fotos/` | Fotos ya optimizadas (WebP, 800 px) | Agregás fotos acá |
 | `fotos-sin-uso/` | Fotos viejas o de prueba que ya no usa ningún producto (guardadas por las dudas, la carta no las baja) | No hace falta |
 | `fotos-originales/` | Dejás acá las fotos del celular para achicarlas | Sí |

@@ -6,17 +6,60 @@ import { fileURLToPath } from "node:url";
 
 export const RAIZ = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 
-// Devuelve false si menu.json está mal escrito (la carta no cargaría).
+// ---------- Las cartas guardadas ----------
+// cartas.json dice qué cartas hay y cuál está encendida (la que ven los clientes).
+// La carta "1" es menu.json; las demás, menu-<id>.json. Sin cartas.json hay una sola: la 1.
+export const ID_CARTA = /^[a-z0-9-]{1,40}$/;
+
+export function archivoCarta(id) {
+  if (!ID_CARTA.test(id)) throw new Error("Esa carta no existe.");
+  return id === "1" ? "menu.json" : `menu-${id}.json`;
+}
+
+export async function leerCartas() {
+  let texto;
+  try {
+    texto = await fs.readFile(path.join(RAIZ, "cartas.json"), "utf8");
+  } catch {
+    return { encendida: "1", cartas: [{ id: "1", nombre: "Carta 1" }] };
+  }
+  const lista = JSON.parse(texto);
+  if (!Array.isArray(lista.cartas) || !lista.cartas.every((c) => c && ID_CARTA.test(c.id)) || !lista.cartas.some((c) => c.id === lista.encendida)) {
+    throw new Error("cartas.json está incompleto.");
+  }
+  return lista;
+}
+
+// Devuelve false si alguna carta está mal escrita (no cargaría).
 // "escribir" recibe cada línea del informe (por defecto, la ventana negra).
 export async function revisarMenu(escribir = console.log) {
-  const texto = await fs.readFile(path.join(RAIZ, "menu.json"), "utf8");
+  let lista;
+  try {
+    lista = await leerCartas();
+  } catch (e) {
+    escribir(`\n  ⚠  cartas.json (la lista de cartas) está mal: ${e.message}\n`);
+    return false;
+  }
+  let bien = true;
+  for (const c of lista.cartas) if (!(await revisarCarta(archivoCarta(c.id), escribir))) bien = false;
+  return bien;
+}
+
+async function revisarCarta(archivo, escribir) {
+  let texto;
+  try {
+    texto = await fs.readFile(path.join(RAIZ, archivo), "utf8");
+  } catch {
+    escribir(`\n  ⚠  Falta el archivo ${archivo}.\n`);
+    return false;
+  }
   let datos;
   try {
     datos = JSON.parse(texto);
   } catch (e) {
     const pos = /position (\d+)/.exec(e.message);
     const linea = pos ? texto.slice(0, Number(pos[1])).split("\n").length : "?";
-    escribir(`\n  ⚠  menu.json tiene un error de escritura cerca de la línea ${linea}.`);
+    escribir(`\n  ⚠  ${archivo} tiene un error de escritura cerca de la línea ${linea}.`);
     escribir("     Revisá comas, comillas y llaves. La carta no va a cargar hasta corregirlo.\n");
     return false;
   }
@@ -52,10 +95,10 @@ export async function revisarMenu(escribir = console.log) {
     }
   }
   if (avisos.length) {
-    escribir("\n  Avisos sobre menu.json:");
+    escribir(`\n  Avisos sobre ${archivo}:`);
     for (const a of avisos) escribir("   - " + a);
   } else {
-    escribir("\n  ✓ menu.json está bien escrito.");
+    escribir(`\n  ✓ ${archivo} está bien escrito.`);
   }
   return true;
 }

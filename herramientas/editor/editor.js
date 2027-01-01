@@ -1,7 +1,18 @@
-// Editor de la carta: cambia menu.json desde el navegador, sin bloc de notas.
+// Editor de la carta: cambia la carta (menu.json, o menu-<id>.json si hay más de una) desde el navegador, sin bloc de notas.
 // En la notebook (acceso "Editar carta") guarda en la carpeta y "Publicar" la sube a GitHub.
 // Desde internet (el iPhone) guarda directo en GitHub con una llave guardada en ese celular: ver nube.js.
 "use strict";
+
+// Recién publicado un cambio del editor, el celular puede mezclar la página vieja guardada con este archivo nuevo:
+// se recarga una vez y queda todo parejo.
+if (typeof Cartas === "undefined") {
+  let yaRecargo = true;
+  try {
+    yaRecargo = sessionStorage.getItem("editor-recargado") === "1";
+    sessionStorage.setItem("editor-recargado", "1");
+  } catch { /* sin memoria del navegador: no se recarga, para no quedar dando vueltas */ }
+  if (!yaRecargo) location.reload();
+}
 
 const ETIQUETAS = ["Nuevo", "Promo", "Más pedido", "Liviano", "Vegano"]; // Sin TACC tiene su propio botón
 const ETIQUETAS_OFERTAS = ["Combo", "2x1", "3x2", "Promo", "Happy hour", "Solo hoy"];
@@ -152,8 +163,9 @@ function avisar(texto, tipo = "") {
 
 function mostrarDialogo(titulo, ...contenido) {
   $("#dialogo-titulo").textContent = titulo;
-  $("#dialogo-cuerpo").replaceChildren(...contenido);
+  $("#dialogo-cuerpo").replaceChildren(...contenido.filter((c) => c != null)); // un "null" se escribiría con letras
   $("#dialogo-cerrar").hidden = false;
+  $("#dialogo-cerrar").textContent = "Cerrar";
   delete $("#dialogo").dataset.elegir;
   const d = $("#dialogo");
   if (!d.open) d.showModal();
@@ -169,11 +181,204 @@ function marcar() {
   actualizarEstado();
 }
 
+// ---------- Varias cartas ----------
+// Hay una sola encendida (la que ven los clientes). Las demás se arman tranquilas, sin que nadie las vea.
+// Al abrir el editor aparece la encendida; "cartaId" es la que se está editando.
+
+let cartas = Cartas.deFabrica();
+let cartaId = "1";
+let sePuedenCrearCartas = true; // false = la ventana negra de la notebook quedó abierta de antes y no las conoce
+const CARTA_ABIERTA = "editor-carta-abierta"; // dura mientras la pestaña esté abierta
+
+const cartaDe = (id) => cartas.cartas.find((c) => c.id === id) || { id, nombre: "Carta" };
+const estaEncendida = () => cartas.encendida === cartaId;
+const deCarta = (ruta) => ruta + (ruta.includes("?") ? "&" : "?") + "carta=" + encodeURIComponent(cartaId);
+
+// Dirección para mirar una carta: la encendida, tal cual la ven los clientes; una apagada, con el cartel de vista previa.
+function verCarta(id) {
+  return (EN_INTERNET ? Nube.urlCarta : "/") + (id === cartas.encendida ? "" : "?carta=" + id);
+}
+
+function cartaElegida() {
+  try { return sessionStorage.getItem(CARTA_ABIERTA) || ""; } catch { return ""; }
+}
+
+// Pasa a editar otra carta. Lo que quedó sin guardar en esta queda anotado y vuelve al abrirla.
+function editarCarta(id) {
+  if (guardando) return;
+  if (sinGuardar && !guardarBorrador() && !confirm("Tenés cambios sin guardar en esta carta y se van a perder. ¿Seguir?")) return;
+  try { sessionStorage.setItem(CARTA_ABIERTA, id); } catch { return avisar("Este navegador no deja cambiar de carta (¿pestaña privada?).", "error"); }
+  sinGuardar = false;
+  clearTimeout(esperaBorrador);
+  window.scrollTo(0, 0);
+  location.reload();
+}
+
+async function pedirCartas(pedido, mensaje) {
+  if (EN_INTERNET) return Nube.cambiarCartas(pedido, `${mensaje} ${fechaHora()} (desde el celular)`);
+  return pedir("/api/cartas", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(pedido) });
+}
+
+// Hace el cambio con los botones del cuadro frenados, para que no se toque dos veces. Devuelve true si salió bien.
+async function cambiarCartas(pedido, mensaje) {
+  if (guardando) return false;
+  const botones = [...document.querySelectorAll("#dialogo button")];
+  guardando = true;
+  for (const b of botones) b.disabled = true;
+  actualizarEstado();
+  try {
+    cartas = await pedirCartas(pedido, mensaje);
+    return true;
+  } catch (e) {
+    if (e.codigo === 401) pedirLlaveDeNuevo(e.message);
+    else avisar(e.message, "error");
+    return false;
+  } finally {
+    guardando = false;
+    for (const b of botones) b.disabled = false;
+    actualizarEstado();
+    consultarPublicacion();
+  }
+}
+
+// Productos que se verían en una carta (sin los agotados ni las categorías ocultas).
+function productosALaVista(d) {
+  return (d.categorias || []).filter((c) => c.disponible !== false)
+    .reduce((n, c) => n + (c.productos || []).filter((p) => p && p.nombre && p.disponible !== false).length, 0);
+}
+
+async function encenderCarta(id) {
+  const nueva = cartaDe(id);
+  const antes = cartaDe(cartas.encendida);
+  if (id === cartaId && sinGuardar && !(await guardar())) return;
+  let d;
+  try {
+    d = id === cartaId ? preparar()
+      : EN_INTERNET ? JSON.parse(await Nube.leerCarta(id))
+        : await pedir("/api/menu?carta=" + encodeURIComponent(id));
+  } catch (e) {
+    return avisar(e.message, "error");
+  }
+  const cuantos = productosALaVista(d);
+  if (!cuantos) {
+    return mostrarDialogo(`“${nueva.nombre}” está vacía`,
+      el("p", {}, "Todavía no tiene ningún producto a la vista, así que los clientes no verían nada. Cargale productos y después encendela."));
+  }
+  mostrarDialogo(`¿Encender “${nueva.nombre}”?`,
+    el("p", {}, `Los clientes van a ver “${nueva.nombre}” (${cuantos} ${cuantos === 1 ? "producto" : "productos"}) en lugar de “${antes.nombre}”. El QR es el mismo.`),
+    el("p", {}, `“${antes.nombre}” queda guardada como está: la podés volver a encender cuando quieras.`),
+    id !== cartaId && leerBorrador(id) ? el("p", { class: "ayuda alerta" }, `⚠ “${nueva.nombre}” tiene cambios sin guardar: esos no se van a ver hasta que la abras y los guardes.`) : null,
+    el("div", { class: "botones-version" },
+      el("button", {
+        type: "button", class: "btn principal",
+        onclick: async () => {
+          if (!(await cambiarCartas({ accion: "encender", id }, `Se enciende “${nueva.nombre}”`))) return;
+          $("#dialogo").close();
+          dibujar();
+          avisar(EN_INTERNET
+            ? `✓ Encendiste “${nueva.nombre}”. En 1 o 2 minutos la ven los clientes.`
+            : `“${nueva.nombre}” quedó encendida en esta notebook. Tocá “Publicar” para que la vean los clientes.`);
+        },
+      }, "Encender")));
+  $("#dialogo-cerrar").textContent = "Cancelar";
+}
+
+function crearCarta() {
+  let n = cartas.cartas.length + 1;
+  while (cartas.cartas.some((c) => c.nombre.toLowerCase() === `carta ${n}`)) n++;
+  const nueva = { nombre: `Carta ${n}` };
+  const actual = cartaDe(cartaId);
+  const crear = async (datosNuevos) => {
+    const id = Cartas.idNuevo(cartas);
+    datosNuevos.actualizado = hoyISO(new Date());
+    if (!(await cambiarCartas({ accion: "crear", id, nombre: nueva.nombre, datos: datosNuevos }, `Carta nueva “${nueva.nombre}”`))) return;
+    editarCarta(id);
+  };
+  // Sale de lo último guardado: las fotos sin publicar todavía no están en ningún lado.
+  const base = () => JSON.parse(JSON.stringify(cartaGuardada));
+  mostrarDialogo("Crear otra carta",
+    el("p", {}, `Nace apagada: los clientes siguen viendo “${cartaDe(cartas.encendida).nombre}” hasta que vos la enciendas.`),
+    campoSuelto("Nombre (solo lo ves vos)", nueva),
+    el("div", { class: "opciones-carta" },
+      el("button", { type: "button", class: "version", onclick: () => crear({ negocio: base().negocio, ofertas: [], categorias: [] }) },
+        el("strong", {}, "Empezar de cero"),
+        el("span", {}, "Sin productos ni ofertas. Quedan el nombre del local, la dirección, el WhatsApp, el horario, la portada y el logo, y también los podés cambiar.")),
+      el("button", { type: "button", class: "version", onclick: () => crear(base()) },
+        el("strong", {}, `Copiar “${actual.nombre}”`),
+        el("span", {}, "Arranca igual y le cambiás lo que quieras. La original no se toca.")),
+      sinGuardar ? el("p", { class: "ayuda" }, "Lo que tenés sin guardar en esta carta no se copia, pero no se pierde.") : null));
+  $("#dialogo-cerrar").textContent = "Cancelar";
+}
+
+// Un campo de texto de un cuadro: no marca la carta como cambiada.
+function campoSuelto(etiqueta, obj) {
+  return el("label", { class: "campo" }, el("span", {}, etiqueta),
+    el("input", { type: "text", value: obj.nombre, maxLength: 40, oninput: (e) => { obj.nombre = e.target.value; } }));
+}
+
+function opcionesCarta(id) {
+  const c = cartaDe(id);
+  const cambio = { nombre: c.nombre };
+  mostrarDialogo(`“${c.nombre}”`,
+    campoSuelto("Nombre (solo lo ves vos)", cambio),
+    el("div", { class: "botones-version" },
+      el("button", {
+        type: "button", class: "btn principal",
+        onclick: async () => {
+          if (cambio.nombre.trim() !== c.nombre && !(await cambiarCartas({ accion: "nombre", id, nombre: cambio.nombre }, `“${c.nombre}” ahora se llama “${cambio.nombre.trim()}”`))) return;
+          $("#dialogo").close();
+          dibujar();
+        },
+      }, "Guardar nombre")),
+    id !== "1" && id !== cartas.encendida
+      ? el("button", {
+          type: "button", class: "link peligro",
+          onclick: async () => {
+            if (!confirm(`¿Sacar “${c.nombre}” de la lista? Los clientes no notan nada.`)) return;
+            if (!(await cambiarCartas({ accion: "borrar", id }, `Se saca “${c.nombre}” de la lista`))) return;
+            if (id === cartaId) {
+              sinGuardar = false;
+              borrarBorrador();
+              return editarCarta(cartas.encendida);
+            }
+            $("#dialogo").close();
+            dibujar();
+          },
+        }, "Sacar esta carta de la lista")
+      : null);
+}
+
+function bloqueCartas() {
+  if (!sePuedenCrearCartas) {
+    return el("section", { class: "bloque cartas" }, el("p", { class: "ayuda" },
+      "Para tener más de una carta, cerrá la ventana negra y volvé a abrir “Editar carta”."));
+  }
+  const fila = (c) => {
+    const encendida = c.id === cartas.encendida;
+    const editando = c.id === cartaId;
+    return el("li", { class: "una-carta" + (encendida ? " encendida" : "") + (editando ? " editando" : "") },
+      el("div", { class: "carta-datos" },
+        el("strong", {}, c.nombre),
+        el("span", { class: "carta-estado" }, encendida ? "● Encendida: la ven los clientes" : "Apagada: no la ve nadie"),
+        !editando && leerBorrador(c.id) ? el("span", { class: "carta-pendiente" }, "Tiene cambios sin guardar") : null),
+      el("div", { class: "carta-botones" },
+        editando ? el("span", { class: "carta-aca" }, "✏️ Editando") : el("button", { type: "button", class: "btn chico", onclick: () => editarCarta(c.id) }, "Editar"),
+        encendida ? null : el("button", { type: "button", class: "btn chico principal", onclick: () => encenderCarta(c.id) }, "Encender"),
+        el("a", { class: "btn chico secundario", href: verCarta(c.id), target: "_blank" }, "Ver"),
+        el("button", { type: "button", class: "btn chico secundario", "aria-label": `Nombre y opciones de ${c.nombre}`, title: "Nombre y opciones", onclick: () => opcionesCarta(c.id) }, "⋯")));
+  };
+  return el("section", { id: "sec-cartas", class: "bloque cartas" },
+    el("h2", {}, "Mis cartas"),
+    el("ul", {}, cartas.cartas.map(fila)),
+    el("button", { type: "button", class: "agregar", onclick: crearCarta }, "+ Crear otra carta"));
+}
+
 // ---------- Borrador: lo que se está cambiando no se pierde ----------
 // El iPhone recarga la página sola cuando el editor queda un rato atrás de otra app. Por eso cada cambio
 // queda anotado en este navegador y, al volver a abrir el editor, se recupera. Se borra al guardar.
 
-const BORRADOR = "editor-carta-borrador";
+const BORRADOR = "editor-carta-borrador"; // uno por carta; el de la 1 no lleva agregado
+const claveBorrador = (id = cartaId) => (id === "1" ? BORRADOR : BORRADOR + ":" + id);
 let esperaBorrador = null;
 let baseBorrador = ""; // de qué carta guardada salió lo que se está editando
 
@@ -187,19 +392,20 @@ function huellaCarta(d) {
 
 function guardarBorrador() {
   clearTimeout(esperaBorrador);
-  if (!sinGuardar || !datos) return;
-  try { localStorage.setItem(BORRADOR, JSON.stringify({ t: Date.now(), base: baseBorrador, datos })); } catch { /* sin memoria del navegador */ }
+  if (!sinGuardar || !datos) return true;
+  try { localStorage.setItem(claveBorrador(), JSON.stringify({ t: Date.now(), base: baseBorrador, datos })); } catch { return false; /* sin memoria del navegador */ }
+  return true;
 }
 
 function borrarBorrador() {
   clearTimeout(esperaBorrador);
-  try { localStorage.removeItem(BORRADOR); } catch { /* sin memoria del navegador */ }
-  if (EN_INTERNET) Nube.olvidarFotosSinSubir();
+  try { localStorage.removeItem(claveBorrador()); } catch { /* sin memoria del navegador */ }
+  if (EN_INTERNET) Nube.olvidarFotosSinSubir(cartas.cartas.map((c) => JSON.stringify(leerBorrador(c.id))).join(""));
 }
 
-function leerBorrador() {
+function leerBorrador(id = cartaId) {
   try {
-    const b = JSON.parse(localStorage.getItem(BORRADOR));
+    const b = JSON.parse(localStorage.getItem(claveBorrador(id)));
     return b && b.datos && Array.isArray(b.datos.categorias) ? b : null;
   } catch { return null; }
 }
@@ -227,7 +433,6 @@ function sacarFotosPerdidas(d) {
 async function recuperarBorrador() {
   const b = leerBorrador();
   if (!b) return;
-  if (EN_INTERNET) await Nube.recuperarFotos();
   const publicada = preparar();
   const perdidas = EN_INTERNET ? sacarFotosPerdidas(b.datos) : [];
   const usar = () => {
@@ -317,15 +522,20 @@ function actualizarEstado() {
     estado.textContent = "● Tenés cambios sin guardar";
     estado.className = "estado pendiente";
   } else if (sinPublicar) {
-    estado.textContent = "● Guardado. Falta publicar para que lo vean los clientes";
+    estado.textContent = estaEncendida() ? "● Guardado. Falta publicar para que lo vean los clientes" : "● Guardada en la notebook. Falta publicar (está apagada)";
     estado.className = "estado publicar";
   } else if (sinPublicar === false) {
-    estado.textContent = "✓ Todo guardado y publicado";
+    estado.textContent = estaEncendida() ? "✓ Todo guardado y publicado" : "✓ Guardada. Está apagada: no la ven los clientes";
     estado.className = "estado listo";
   } else {
     estado.textContent = "✓ Todo guardado";
     estado.className = "estado listo";
   }
+  // Con una sola carta, todo se lee como siempre.
+  $("#titulo-carta").textContent = cartas.cartas.length > 1 ? `Editando: ${cartaDe(cartaId).nombre}` : "Editor de la carta";
+  document.body.classList.toggle("carta-apagada", !estaEncendida());
+  if (EN_INTERNET) $("#guardar").textContent = estaEncendida() ? "Guardar y publicar" : "Guardar";
+  $("#ver-carta").href = verCarta(cartaId);
   $("#guardar").disabled = !sinGuardar || guardando;
   $("#guardar").classList.toggle("atencion", sinGuardar && !guardando);
   $("#publicar").classList.toggle("atencion", !sinGuardar && !!sinPublicar);
@@ -1593,6 +1803,7 @@ function dibujarIndice() {
     cuenta != null ? el("span", { class: "indice-cuenta" }, String(cuenta)) : null);
   $("#indice").replaceChildren(
     el("span", { class: "indice-rotulo" }, "Ir a"),
+    sePuedenCrearCartas ? item("sec-cartas", "📋", "Mis cartas", cartas.cartas.length) : "",
     item("sec-negocio", "🏠", "Datos del local", null),
     item("sec-ofertas", "🔥", "Ofertas y combos", datos.ofertas.length),
     item("sec-sumas", "➕", "¿Le sumás algo?", datos.sugerencias.length),
@@ -1603,8 +1814,9 @@ function dibujarIndice() {
 function dibujar() {
   const y = window.scrollY;
   dibujarIndice();
-  $("#contenido").replaceChildren(
+  $("#contenido").replaceChildren(...[
     bloqueGuia(),
+    bloqueCartas(),
     bloqueNegocio(),
     bloqueOfertas(),
     bloqueSugerencias(),
@@ -1619,7 +1831,8 @@ function dibujar() {
         nombres[nombres.length - 1].select();
       },
     }, "+ Agregar categoría"),
-    EN_INTERNET ? pieInternet() : null);
+    EN_INTERNET ? pieInternet() : null,
+  ].filter(Boolean));
   window.scrollTo(0, y);
   const campo = document.querySelector(".enfocar");
   if (campo) campo.focus();
@@ -1878,16 +2091,17 @@ async function guardar() {
   try {
     if (EN_INTERNET) {
       limpio.actualizado = hoyISO(new Date());
-      await Nube.guardar(JSON.stringify(limpio, null, 2) + "\n", `Carta actualizada ${fechaHora()} (desde el celular)`);
+      await Nube.guardar(JSON.stringify(limpio, null, 2) + "\n", `Carta actualizada ${fechaHora()} (desde el celular)${cartas.cartas.length > 1 ? " · " + cartaDe(cartaId).nombre : ""}`);
       datos.actualizado = limpio.actualizado;
       quedoGuardado();
       sinPublicar = false;
       avisar(sinPrecio.length
-        ? `✓ Publicado. Sin precio (en la carta dice “Consultar”): ${sinPrecio.join(", ")}.`
-        : "✓ Publicado. En 1 o 2 minutos se ve en la carta.");
+        ? `✓ ${estaEncendida() ? "Publicado" : "Guardado"}. Sin precio (en la carta dice “Consultar”): ${sinPrecio.join(", ")}.`
+        : estaEncendida() ? "✓ Publicado. En 1 o 2 minutos se ve en la carta."
+          : `✓ Guardado. Los clientes siguen viendo “${cartaDe(cartas.encendida).nombre}”.`);
       return true;
     }
-    const r = await pedir("/api/menu", {
+    const r = await pedir(deCarta("/api/menu"), {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(limpio),
@@ -1949,8 +2163,9 @@ async function publicarCarta() {
 // En la notebook, después de juntar lo publicado desde el celular: se vuelve a leer menu.json.
 async function releerCarta() {
   try {
-    const r = await fetch("/api/menu", { cache: "no-store" });
+    const r = await fetch(deCarta("/api/menu"), { cache: "no-store" });
     if (!r.ok) return;
+    cartas = await pedir("/api/cartas").catch(() => cartas);
     cargarDatos(JSON.parse(await r.text()));
     cartaGuardada = preparar();
     baseBorrador = huellaCarta(cartaGuardada);
@@ -2028,7 +2243,7 @@ async function abrirVersiones() {
   mostrarDialogo("Volver a una versión anterior", el("p", {}, "Buscando las versiones guardadas…"));
   let versiones;
   try {
-    versiones = EN_INTERNET ? await Nube.versiones() : (await pedir("/api/versiones")).versiones;
+    versiones = EN_INTERNET ? await Nube.versiones() : (await pedir(deCarta("/api/versiones"))).versiones;
   } catch (e) {
     if (e.codigo === 401) return pedirLlaveDeNuevo(e.message);
     return mostrarDialogo("Volver a una versión anterior", el("p", {}, e.message || "No pude traer las versiones. Probá de nuevo."));
@@ -2048,7 +2263,7 @@ async function verVersion(v) {
   mostrarDialogo(`Versión de ${fechaVersion(v.fecha).toLowerCase()}`, el("p", {}, "Trayendo esa versión…"));
   let vieja;
   try {
-    const texto = EN_INTERNET ? await Nube.version(v.id) : JSON.stringify(await pedir("/api/version?id=" + encodeURIComponent(v.id)));
+    const texto = EN_INTERNET ? await Nube.version(v.id) : JSON.stringify(await pedir(deCarta("/api/version?id=" + encodeURIComponent(v.id))));
     vieja = JSON.parse(texto);
     if (!vieja || !Array.isArray(vieja.categorias)) throw new Error("Esa versión está incompleta.");
   } catch (e) {
@@ -2197,7 +2412,6 @@ async function iniciar() {
     $("#publicar").hidden = true;
     $("#ver-qr").hidden = true;
     $("#ver-carta").href = Nube.urlCarta;
-    $("#guardar").textContent = "Guardar y publicar";
     // Otra página no puede mostrar el editor adentro suyo para hacerte tocar botones.
     if (window.top !== window.self) return fallo("El editor no está disponible acá", "Abrilo directamente en el navegador.");
     if (!Nube.disponible) {
@@ -2211,10 +2425,20 @@ async function iniciar() {
   try {
     if (EN_INTERNET) {
       $(".cargando").textContent = "Trayendo la carta…";
-      texto = await Nube.cargar();
+      const r = await Nube.cargar(cartaElegida());
+      cartas = r.lista;
+      cartaId = r.id;
+      texto = r.texto;
     } else {
       traido = await traerDelCelular();
-      const r = await fetch("/api/menu", { cache: "no-store" });
+      try {
+        cartas = await pedir("/api/cartas");
+      } catch {
+        sePuedenCrearCartas = false; // la ventana negra es de antes: se edita la carta 1, como siempre
+      }
+      const elegida = cartaElegida();
+      cartaId = cartas.cartas.some((c) => c.id === elegida) ? elegida : cartas.encendida;
+      const r = await fetch(deCarta("/api/menu"), { cache: "no-store" });
       if (!r.ok) throw new Error();
       texto = await r.text();
     }
@@ -2233,11 +2457,13 @@ async function iniciar() {
   try {
     cargarDatos(JSON.parse(texto));
   } catch {
-    fallo("menu.json quedó mal escrito", "Alguien lo cambió a mano y le falta una coma, comilla o llave. Abrí “Carta y QR”: la ventana negra dice en qué línea está el error. Si no, en la carpeta hay una copia anterior llamada menu.anterior.json.");
+    fallo("El archivo de la carta quedó mal escrito", "Alguien lo cambió a mano y le falta una coma, comilla o llave. Abrí “Carta y QR”: la ventana negra dice en qué línea está el error. Si no, en la carpeta hay una copia anterior llamada menu.anterior.json.");
     return;
   }
   cartaGuardada = preparar();
   baseBorrador = huellaCarta(cartaGuardada);
+  // Fotos elegidas y sin publicar, de esta carta o de otra: se traen antes de editar, para no repetir un nombre.
+  if (EN_INTERNET && cartas.cartas.some((c) => leerBorrador(c.id))) await Nube.recuperarFotos();
   dibujar();
   await recuperarBorrador();
   actualizarEstado();
