@@ -36,16 +36,14 @@
     {
       "titulo": "Lomo 15 CM - Completo",
       "descripcion": "200gr Lomo Veteado, Lechuga, Tomate, Huevo, Queso y Jamon.",
-      "precio": 17000,
-      "precio_anterior": 19900,
+      "precio": 13900,
       "foto": "fotos/lomo-15-cm-completo.jpg",
       "etiqueta": "Combo"
     },
     {
       "titulo": "Docena Empanadas Carne",
       "descripcion": "12 Unidades",
-      "precio": 9900,
-      "precio_anterior": 12000,
+      "precio": 14500,
       "foto": "fotos/combo-almuerzo.webp",
       "etiqueta": "Combo"
     },
@@ -159,11 +157,11 @@
           "variantes": [
             {
               "nombre": "Hamburguesa de la Casa Completa - Simple",
-              "precio": 1500
+              "precio": 8500
             },
             {
               "nombre": "Hamburguesa de la Casa Completa - Doble",
-              "precio": 5000,
+              "precio": 10500,
               "foto": "fotos/hamburguesa-de-la-casa-completa-simple-hamburguesa-de-la-casa-completa-doble.webp"
             }
           ],
@@ -195,7 +193,7 @@
         {
           "nombre": "Pizza Especial con Morrón",
           "descripcion": "Pizza Especial con 200gr de Queso, Jamón, morrón y aceitunas",
-          "precio": 8900,
+          "precio": 13500,
           "foto": "fotos/pizza-especial-con-morron.jpg",
           "foto_ajuste": {
             "zoom": 1,

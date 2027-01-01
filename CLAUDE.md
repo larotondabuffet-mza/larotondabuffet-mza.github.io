@@ -45,3 +45,4 @@ Cuando el dueño diga "volvé atrás" / "no me gusta, volvé a la de antes":
 | 8 | 01/01/2027 | `79eaf9c8fab285e587bb47cffb51fe76984d2143` | Carta con los 12 detalles de uso, antes de la forma única de foto (3:2 en toda la carta, 3 tarjetas por fila en la compu) y de sacar el zoom en el celular (con lo cargado desde el celular hasta el 01/01 11:46). |
 | 9 | 01/01/2027 | `ccf1a5bd73bd7f4f1eafd1e4f2de0fe80d81dffb` | Carta con fotos parejas 3:2 y sin zoom en el celular, antes de poder tener varias cartas y encender una sola. |
 | 10 | 01/01/2027 | `a487aadbdb4eb4fe07f176a23acc00c1a75094cc` | Carta con la función de varias cartas y solo la Carta 1, antes de sumar la Carta 2 (apagada, con lo que se vende en la cafetería). |
+| 11 | 01/01/2027 | `b915d3f36233c53a130e201ea054668f015b0b58` | Con la Carta 2 subida y apagada, antes de corregir 5 precios de la Carta 1 (hamburguesas, docena de carne, pizza especial y lomo 15 cm). |
