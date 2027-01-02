@@ -6,15 +6,9 @@
     "horario": "Lunes a sábado de 7.00 a 23.00 h",
     "whatsapp": "2612641587",
     "instagram": "morficlub",
-    "portada": "fotos/portada.webp",
+    "portada": "fotos/portada-2.webp",
     "logo": "fotos/logo-9.webp",
     "pedidos_whatsapp": true,
-    "portada_ajuste": {
-      "zoom": 1.87,
-      "x": 45.2,
-      "y": 100,
-      "proporcion": 1.7766
-    },
     "tipografia": "baloo",
     "logo_ajuste": {
       "zoom": 1.48,
@@ -29,7 +23,13 @@
         "hasta": "23:00"
       }
     ],
-    "tamano_titulos": "muy-grande"
+    "tamano_titulos": "muy-grande",
+    "portada_ajuste": {
+      "zoom": 0.572,
+      "x": 50,
+      "y": 50,
+      "proporcion": 2.9979
+    }
   },
   "actualizado": "2027-01-01",
   "ofertas": [
