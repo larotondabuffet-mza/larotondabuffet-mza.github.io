@@ -6,7 +6,7 @@
     "horario": "Lunes a sábado de 7.00 a 23.00 h",
     "whatsapp": "2612641587",
     "instagram": "morficlub",
-    "portada": "fotos/portada-2.webp",
+    "portada": "fotos/portada-3.webp",
     "logo": "fotos/logo-9.webp",
     "pedidos_whatsapp": true,
     "tipografia": "baloo",
@@ -23,15 +23,9 @@
         "hasta": "23:00"
       }
     ],
-    "tamano_titulos": "muy-grande",
-    "portada_ajuste": {
-      "zoom": 0.572,
-      "x": 50,
-      "y": 50,
-      "proporcion": 2.9979
-    }
+    "tamano_titulos": "muy-grande"
   },
-  "actualizado": "2027-01-01",
+  "actualizado": "2027-01-02",
   "ofertas": [
     {
       "titulo": "Combo hamburguesas",
